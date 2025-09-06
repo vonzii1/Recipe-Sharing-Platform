@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Anonymous Recipe Sharing</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header Section -->
+  <header>
+    <nav class="navbar navbar-expand-lg custom-navbar">
+      <div class="logo-container">
+        <img src="images/logo.png" alt="Recipe Sharing Logo" class="logo">
+      </div>
+      <ul class="nav-buttons">
+        <li><button class="active"><i class="fas fa-home"></i> <span>Home</span></button></li>
+        <li><button onclick="window.location.href='communities.html'"><i class="fas fa-users"></i> <span>Communities</span></button></li>
+        <li><button onclick="window.location.href='create-post.html'"><i class="fas fa-plus"></i> <span>Create Post</span></button></li>
+      </ul>
+      <div class="search-container">
+        <input type="text" placeholder="Search" onclick="window.location.href='search.html'">
+        <i class="fas fa-times search-clear"></i>
+      </div>
+      <ul class="nav-icons">
+        <li><button onclick="window.location.href='inbox.html'"><i class="fas fa-inbox"></i> <span>Inbox</span></button></li>
+        <li><button onclick="window.location.href='chat.html'"><i class="fas fa-comment-dots"></i> <span>Chat</span></button></li>
+        <li>
+            <button onclick="window.location.href='profile.html'">
+              <span class="profile-icon" id="profile-icon">
+                <img id="profile-avatar" src="images/default-avatar.png" alt="User" class="profile-icon-img" />
+              </span>
+            </button>
+          </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- News Feed Section -->
+  <main class="post-feed">
+    <h2>Latest Recipes</h2>
+    <div id="posts-container" class="posts-container"></div>
+  </main>
+
+  <!-- Comment section -->
+<div class="comments-section mt-3" id="comments-${post.recipe_id}">
+    <h6>Comments</h6>
+    <div class="comment-list" id="comment-list-${post.recipe_id}"></div>
+    <div class="comment-input mt-2 d-flex">
+      <input type="text" class="form-control me-2" id="comment-input-${post.recipe_id}" placeholder="Write a comment...">
+      <button class="btn btn-primary" onclick="submitComment('${post.recipe_id}')">Post</button>
+    </div>
+  </div>
+
+  <!-- Footer Section -->
+  <footer>
+    <p>© Anonymous Recipe Sharing, Inc. 2024. We love our users!</p>
+  </footer>
+
+  <script src="scripts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('token');
+    const profileIcon = document.getElementById('profile-icon');
+
+    if (!token || !profileIcon) return;
+
+    try {
+      const res = await fetch('/api/user-info', {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include'
+      });
+      const data = await res.json();
+      const { picture, name } = data.user;
+
+      // Replace the profile icon content with user's image
+      const img = document.createElement('img');
+      img.src = picture;
+      img.alt = name;
+      img.className = 'profile-icon-img';
+      img.style.borderRadius = '50%';
+      img.style.width = '32px';
+      img.style.height = '32px';
+      profileIcon.innerHTML = ''; // Clear any existing initials
+      profileIcon.appendChild(img);
+    } catch (err) {
+      console.error('❌ Failed to load user avatar', err);
+    }
+  });
+        const token = new URLSearchParams(window.location.search).get('token');
+        if (token && token !== 'null') {
+        localStorage.setItem('token', token);
+    }
+
+        const savedToken = localStorage.getItem('token');
+        if (savedToken) {
+        fetch('/api/user-info', {
+            headers: { Authorization: `Bearer ${savedToken}` },
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('profile-avatar').src = data.user.picture;
+        });
+
+        const recipeId = new URLSearchParams(window.location.search).get('recipe');
+        if (recipeId) {
+        scrollToRecipe(recipeId);
+        fetchComments(recipeId);
+        }
+    }
+
+        const apiKey = '356b6940e6b54007a507929fc920afb3';
+
+        document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            console.warn("❌ No token found. Redirecting to login page...");
+            window.location.href = 'login.html';
+        } else {
+            console.log("✅ Token found. User is logged in.");
+            fetchUserInfo(token);
+            fetchSavedRecipes();
+            fetchRandomRecipes();
+            
+        }
+    });
+
+    function submitComment(recipeId) {
+    const input = document.getElementById(`comment-input-${recipeId}`);
+    const content = input.value.trim();
+    if (!content) return;
+
+    fetch(`/api/recipes/${recipeId}/comments`, {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ comment: content })
+    })
+    .then(res => res.json())
+    .then(() => {
+        input.value = '';
+        fetchComments(recipeId); // ✅ Refresh the comment section
+
+        const commentCountSpan = document.getElementById(`comment-count-${recipeId}`);
+        let current = parseInt(commentCountSpan.textContent);
+        commentCountSpan.textContent = current + 1;
+        
+    })
+    .catch(err => console.error('Error posting comment:', err));
+    }
+
+    function fetchComments(recipeId) {
+    fetch(`/api/recipes/${recipeId}/comments`)
+        .then(res => res.json())
+        .then(comments => {
+        const commentList = document.getElementById(`comment-list-${recipeId}`);
+        commentList.innerHTML = '';
+        comments.forEach(comment => {
+            const div = document.createElement('div');
+            div.className = 'mb-2';
+            div.innerHTML = `<strong>${comment.user_id}</strong>: ${comment.content} <span class="text-muted" style="font-size: 0.8rem;">(${new Date(comment.date_posted).toLocaleString()})</span>`;
+            commentList.appendChild(div);
+        });
+        })
+        .catch(err => console.error('Error loading comments:', err));
+    }
+
+
+    function fetchRandomRecipes() {
+    fetch(`https://api.spoonacular.com/recipes/random?apiKey=${apiKey}&number=5`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("🍝 Random Recipes API Response:", data);
+            const postsContainer = document.getElementById('posts-container');
+
+            if (!data.recipes || data.recipes.length === 0) {
+                postsContainer.innerHTML = "<p>No recipes found from Spoonacular.</p>";
+                return;
+            }
+
+            data.recipes.forEach(recipe => {
+                const title = recipe.title || "Untitled Recipe";
+                const image = recipe.image || "images/fallback.jpg";
+                const instructions = recipe.instructions || "No instructions provided.";
+
+                const postElement = document.createElement('div');
+                postElement.className = 'card mb-4';
+                postElement.innerHTML = `
+                    <div class="card-header d-flex align-items-center">
+                        <span class="author-initials me-2">AI</span>
+                        <strong class="me-2">Posted by API</strong>
+                    </div>
+                    <div class="card-body">
+                        ${post.imageUrl ? `<img src="${post.imageUrl}" alt="${post.title}" class="img-fluid rounded mb-3" style="max-height: 300px; object-fit: cover;">` : ''}
+                        <h5 class="card-title text-dark">${post.title}</h5>
+                        <p class="card-text text-dark"><strong>Ingredients:</strong> ${post.ingredients.join(', ')}</p>
+                        <p class="card-text text-dark"><strong>Instructions:</strong> ${post.instructions}</p>
+                    <div class="post-actions d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <button class="btn btn-outline-primary" onclick="likeRecipe('${post.recipe_id}', this)">
+                            <i class="fas fa-thumbs-up"></i> <span class="like-count">${post.likes || 0}</span>
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="dislikeRecipe('${post.recipe_id}', this)">
+                            <i class="fas fa-thumbs-down"></i> <span class="dislike-count">${post.dislikes || 0}</span>
+                            </button>
+                            <button class="btn btn-outline-dark" onclick="toggleComments('${post.recipe_id}')">
+                            <i class="fas fa-comment"></i> <span class="comment-count">${post.comments?.length || 0}</span>
+                            </button>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-danger" onclick="favoriteRecipe('${post.recipe_id}', this)">
+                            <i class="fas fa-heart"></i> Favorite
+                            </button>
+                        </div>
+                        </div>
+                `;
+                postsContainer.appendChild(postElement);
+            });
+        })
+        .catch(error => {
+            console.error('❌ Error fetching Spoonacular recipes:', error);
+            const postsContainer = document.getElementById('posts-container');
+            postsContainer.innerHTML = `<p style="color:red;">Failed to load recipes. Check API key or network.</p>`;
+        });
+}
+
+
+        function searchRecipes() {
+            const query = document.getElementById('search-query').value;
+            fetch(`https://api.spoonacular.com/recipes/complexSearch?apiKey=${apiKey}&query=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    const postsContainer = document.getElementById('posts-container');
+                    postsContainer.innerHTML = ''; // Clear previous results
+                    data.results.forEach(recipe => {
+                        const postElement = document.createElement('div');
+                        postElement.className = 'card mb-4';
+                        postElement.innerHTML = `
+                            <div class="card-header d-flex align-items-center">
+                                <span class="author-initials me-2">${post.author_id.slice(0, 2).toUpperCase()}</span>
+                                <strong class="me-2">Posted by ${post.author_id}</strong>
+                            </div>
+                            <div class="card-body text-dark">
+                                ${post.imageUrl ? `<img src="${post.imageUrl}" class="img-fluid rounded mb-3" alt="${post.title}" style="max-height: 300px; object-fit: cover;">` : ''}
+                                <h5 class="card-title">${post.title}</h5>
+                                <p class="card-text"><strong>Ingredients:</strong> ${post.ingredients.join(', ')}</p>
+                                <p class="card-text"><strong>Instructions:</strong> ${post.instructions}</p>
+                                <div class="post-actions d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    <button class="btn btn-outline-primary" onclick="likeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-up"></i></button>
+                                    <button class="btn btn-outline-secondary" onclick="dislikeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-down"></i></button>
+                                    <button class="btn btn-outline-dark" onclick="toggleComments('${post.recipe_id}')"><i class="fas fa-comment"></i></button>
+                                </div>
+                                <div>
+                                    <button class="btn btn-outline-danger" onclick="favoriteRecipe('${post.recipe_id}')"><i class="fas fa-heart"></i> Favorite</button>
+                                    <button class="btn btn-outline-warning" onclick="reportRecipe('${post.recipe_id}')"><i class="fas fa-flag"></i> Report</button>
+                                    <button class="btn btn-outline-info" onclick="editRecipe('${post.recipe_id}')">Edit</button>
+                                    <button class="btn btn-outline-danger" onclick="deleteRecipe('${post.recipe_id}')">Delete</button>
+                                </div>
+                                </div>
+                                <div class="comment-section mt-3" id="comment-section-${post.recipe_id}" style="display: none;"></div>
+                            </div>
+                            `;
+                        postsContainer.appendChild(postElement);
+                    });
+                })
+                .catch(error => console.error('Error searching recipes:', error));
+        }
+        
+
+        function viewRecipe(recipeId) {
+            fetch(`https://api.spoonacular.com/recipes/${recipeId}/information?apiKey=${apiKey}`)
+                .then(response => response.json())
+                .then(data => {
+                    alert(`Title: ${data.title}\nIngredients: ${data.extendedIngredients.map(ing => ing.original).join(', ')}\nInstructions: ${data.instructions}`);
+                })
+                .catch(error => console.error('Error fetching recipe details:', error));
+        }
+
+        function saveRecipe(title, image, instructions) {
+            fetch('/api/recipes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title,
+                    ingredients: [], // Add ingredients if available
+                    instructions,
+                    author_id: 'api' // Indicate that this is an API-sourced recipe
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe saved successfully!');
+                location.reload();
+            })
+            .catch(error => console.error('Error saving recipe:', error));
+        }
+
+        function fetchUserInfo(token) {
+
+    fetch('/api/user-info', {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.user) {
+            console.log("👤 Logged in as:", data.user.name);
+
+            const profileIcon = document.querySelector('.profile-icon');
+        if (profileIcon) {
+            // Clear previous initials or fallback content
+            profileIcon.innerHTML = '';
+
+            // Create an image element
+            const img = document.createElement('img');
+            img.src = data.user.picture;
+            img.alt = data.user.name;
+            img.className = 'profile-icon-img';
+            img.style.borderRadius = '50%';
+            img.style.width = '32px';
+            img.style.height = '32px';
+
+            profileIcon.appendChild(img);
+            }
+        }
+    })
+    .catch(err => {
+        console.error('❌ Error fetching user info:', err);
+    });
+}
+
+    function fetchSavedRecipes() {
+    fetch('/api/recipes')
+        .then(response => response.json())
+        .then(data => {
+        const postsContainer = document.getElementById('posts-container');
+        postsContainer.innerHTML = ''; // Clear existing posts
+
+        data.forEach(post => {
+            const postElement = document.createElement('div');
+            postElement.className = 'card mb-4';
+            postElement.innerHTML = `
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header d-flex align-items-center bg-light">
+                <div class="author-initials bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 36px; height: 36px;">
+                    ${post.author_id.slice(0, 2).toUpperCase()}
+                </div>
+                <strong>Posted by ${post.author_id}</strong>
+                </div>
+                <div class="card-body text-dark">
+                ${post.imageUrl ? `<img src="${post.imageUrl}" alt="${post.title}" class="img-fluid rounded mb-3" style="max-height: 300px; object-fit: cover;">` : ''}
+                <h5 class="card-title">${post.title}</h5>
+                <p class="card-text"><strong>Ingredients:</strong> ${post.ingredients.join(', ')}</p>
+                <p class="card-text"><strong>Instructions:</strong> ${post.instructions}</p>
+
+                <div class="post-actions d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                    <button class="btn btn-outline-primary" onclick="likeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-up"></i></button>
+                    <button class="btn btn-outline-secondary" onclick="dislikeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-down"></i></button>
+                    <button class="btn btn-outline-dark" onclick="toggleComments('${post.recipe_id}')"><i class="fas fa-comment"></i></button>
+                    </div>
+                    <div>
+                    <button class="btn btn-outline-danger" onclick="favoriteRecipe('${post.recipe_id}')"><i class="fas fa-heart"></i> Favorite</button>
+                    <button class="btn btn-outline-warning" onclick="reportRecipe('${post.recipe_id}')"><i class="fas fa-flag"></i> Report</button>
+                    <button class="btn btn-outline-info" onclick="editRecipe('${post.recipe_id}')">Edit</button>
+                    <button class="btn btn-outline-danger" onclick="deleteRecipe('${post.recipe_id}')">Delete</button>
+                    </div>
+                </div>
+
+                <div class="comment-section mt-3" id="comment-section-${post.recipe_id}" style="display: none;">
+                    <div class="comment-list mb-2" id="comment-list-${post.recipe_id}"></div>
+                    <div class="comment-input d-flex">
+                    <input type="text" class="form-control me-2" id="comment-input-${post.recipe_id}" placeholder="Write a comment..." />
+                    <button class="btn btn-sm btn-primary" onclick="submitComment('${post.recipe_id}')">Post</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+            `;
+            postsContainer.appendChild(postElement);
+        });
+        })
+        .catch(error => console.error('❌ Error fetching saved recipes:', error));
+    }
+
+
+
+        function deleteRecipe(recipeId) {
+            fetch(`/api/recipes/${recipeId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            })
+            .catch(error => console.error('Error deleting recipe:', error));
+        }
+
+        function editRecipe(recipeId) {
+            const newTitle = prompt("Enter new title:");
+            const newIngredients = prompt("Enter new ingredients (comma separated):");
+            const newInstructions = prompt("Enter new instructions:");
+
+            if (newTitle && newIngredients && newInstructions) {
+                fetch(`/api/recipes/${recipeId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        title: newTitle,
+                        ingredients: newIngredients.split(','),
+                        instructions: newInstructions
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Recipe updated successfully!');
+                    location.reload();
+                })
+                .catch(error => console.error('Error updating recipe:', error));
+            } else {
+                alert('All fields are required!');
+            }
+        }
+
+        function likeRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/like`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe liked successfully!');
+                const countSpan = button.querySelector('.like-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-like');
+                location.reload();
+            })
+            .catch(error => console.error('Error liking recipe:', error));
+        }
+
+        function dislikeRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/dislike`, {
+                method: 'POST',
+                 headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe disliked successfully!');
+                const countSpan = button.querySelector('.dislike-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-dislike');
+                location.reload();
+            })
+            .catch(error => console.error('Error disliking recipe:', error));
+        }
+
+
+        function toggleComments(recipeId) {
+            const section = document.getElementById(`comment-section-${recipeId}`);
+            if (!section) return;
+            if (section.style.display === 'none' || section.style.display === '') {
+                section.style.display = 'block';
+                fetchComments(recipeId);
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function fetchComments(recipeId) {
+            fetch(`/api/recipes/${recipeId}/comments`)
+                .then(res => res.json())
+                .then(comments => {
+                const list = document.getElementById(`comment-list-${recipeId}`);
+                list.innerHTML = '';
+                comments.forEach(comment => {
+                    const div = document.createElement('div');
+                    div.className = 'd-flex align-items-start mb-2 text-dark'; // ✅ added text-dark here
+                    div.innerHTML = `
+                    <div class="comment-avatar me-2">
+                        <img src="images/default-avatar.png" alt="user" class="rounded-circle" width="32" height="32">
+                    </div>
+                    <div>
+                        <strong>${comment.user_id}</strong><br>
+                        <span>${comment.content}</span><br>
+                        <small class="text-muted">${new Date(comment.date_posted).toLocaleString()}</small>
+                    </div>
+                    `;
+                    list.appendChild(div);
+                });
+                })
+                .catch(err => console.error('Error fetching comments:', err));
+            }
+
+        function submitComment(recipeId) {
+        const input = document.getElementById(`comment-input-${recipeId}`);
+        const content = input.value.trim();
+        if (!content) return;
+
+        fetch(`/api/recipes/${recipeId}/comments`, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify({ comment: content })
+        })
+        .then(res => res.json())
+        .then(() => {
+            input.value = '';
+            fetchComments(recipeId);
+        })
+        .catch(err => console.error('Error posting comment:', err));
+        }
+
+        function fetchComments(recipeId) {
+        fetch(`/api/recipes/${recipeId}/comments`)
+            .then(res => res.json())
+            .then(comments => {
+            const list = document.getElementById(`comment-list-${recipeId}`);
+            list.innerHTML = '';
+            comments.forEach(comment => {
+                const div = document.createElement('div');
+                div.className = 'mb-2';
+                div.innerHTML = `<strong>${comment.user_id}</strong>: ${comment.content} <span class="text-muted" style="font-size: 0.8rem;">(${new Date(comment.date_posted).toLocaleString()})</span>`;
+                list.appendChild(div);
+            });
+            })
+            .catch(err => console.error('Error loading comments:', err));
+        }
+
+        function favoriteRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/favorite`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe added to favorites successfully!');
+                const countSpan = button.querySelector('.favorite-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-favorite');
+                location.reload();
+            })
+            .catch(error => console.error('Error adding to favorites:', error));
+        }
+
+        function reportRecipe(recipeId) {
+            fetch(`/api/recipes/${recipeId}/report`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe reported successfully!');
+                location.reload();
+            })
+            .catch(error => console.error('Error reporting recipe:', error));
+        }
+
+        if (!token) {
+    window.location.href = 'login.html';
+} else {
+    fetchUserInfo(token);
+}
+
+if (localStorage.getItem('token')) {
+  fetchSavedRecipes();
+}
+
+
+    </script>
+</body>
+</html>
