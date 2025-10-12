@@ -1,0 +1,95 @@
+Package Version Pinning Instructions
+====================================
+
+For C1 & C2 security controls, we need to install exact versions of security libraries to ensure consistency and compatibility.
+
+## Required Packages
+
+### For C1 (Secure Cookies + CSRF Protection):
+- **cookie-parser@1.4.6** - Parse cookies from request headers
+- **csurf@1.11.0** - CSRF protection middleware
+
+### For C2 (Rate Limiting + Lockout):
+- **express-rate-limit@7.4.1** - Rate limiting middleware
+- **express-slow-down@2.0.3** - Progressive delay middleware
+
+## Installation Commands
+
+### Option 1: Using the Script
+```bash
+# Make script executable
+chmod +x backups/2025-01-27_pre-impl_C1C2/package_versions_script.sh
+
+# Run the script
+./backups/2025-01-27_pre-impl_C1C2/package_versions_script.sh
+```
+
+### Option 2: Manual Installation
+```bash
+# Navigate to backend directory
+cd backend
+
+# Install exact versions
+npm install cookie-parser@1.4.6 csurf@1.11.0 express-rate-limit@7.4.1 express-slow-down@2.0.3
+
+# Verify installation
+npm ls cookie-parser csurf express-rate-limit express-slow-down
+```
+
+## Expected Output
+
+After successful installation, you should see:
+```
+cookie-parser@1.4.6
+csurf@1.11.0
+express-rate-limit@7.4.1
+express-slow-down@2.0.3
+```
+
+## Package Purpose
+
+**cookie-parser:**
+- Parses Cookie header and populates req.cookies
+- Required for secure cookie configuration in C1
+
+**csurf:**
+- CSRF protection middleware
+- Generates and validates CSRF tokens
+- Core component of C1 security control
+
+**express-rate-limit:**
+- Rate limiting middleware
+- Prevents abuse and brute force attacks
+- Core component of C2 security control
+
+**express-slow-down:**
+- Progressive delay middleware
+- Slows down requests after rate limit exceeded
+- Enhances C2 security control
+
+## Version Compatibility
+
+These versions are tested and compatible with:
+- Express 4.21.2 (your current version)
+- Node.js 14+ (recommended)
+- Your existing middleware stack
+
+## Troubleshooting
+
+If installation fails:
+1. Check Node.js version: `node --version`
+2. Clear npm cache: `npm cache clean --force`
+3. Delete node_modules: `rm -rf node_modules`
+4. Reinstall: `npm install`
+
+## Verification
+
+After installation, verify packages are available:
+```bash
+node -e "console.log(require('cookie-parser/package.json').version)"
+node -e "console.log(require('csurf/package.json').version)"
+node -e "console.log(require('express-rate-limit/package.json').version)"
+node -e "console.log(require('express-slow-down/package.json').version)"
+```
+
+These exact versions ensure consistent behavior during C1 & C2 implementation.

@@ -117,19 +117,140 @@ Continue with Google
     </div>
 
     <script>
-        const form = document.getElementById('signup-form');
-        const password = document.getElementById('password');
-        const confirmPassword = document.getElementById('confirm-password');
-        const errorMsg = document.getElementById('error-msg');
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('signup-form');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirm-password');
+            const errorMsg = document.getElementById('error-msg');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            let originalBtnText = submitBtn.innerHTML;
 
-        form.addEventListener('submit', function(e) {
-            if (password.value !== confirmPassword.value) {
-                errorMsg.style.display = 'block';
+            form.addEventListener('submit', async function(e) {
                 e.preventDefault();
-            } else {
+                
+                // Reset error messages
                 errorMsg.style.display = 'none';
+                
+                // Validate passwords match
+                if (password.value !== confirmPassword.value) {
+                    showError('Passwords do not match');
+                    return;
+                }
+                
+                // Validate password strength
+                if (password.value.length < 6) {
+                    showError('Password must be at least 6 characters long');
+                    return;
+                }
+                
+                // Prepare user data
+                const userData = {
+                    name: document.getElementById('name').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    password: password.value
+                };
+                
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = 'Creating Account...';
+                
+                try {
+                    const response = await fetch('http://localhost:5000/api/auth/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(userData),
+                        credentials: 'include' // Important for cookies
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Registration failed');
+                    }
+                    
+                    // Store the token and redirect
+                    if (data.token) {
+                        localStorage.setItem('token', data.token);
+                    }
+                    if (data.user) {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                    }
+                    window.location.href = '/index.html';
+                    
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    showError(error.message || 'Registration failed. Please try again.');
+                } finally {
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+            
+            function showError(message) {
+                errorMsg.textContent = message;
+                errorMsg.style.display = 'block';
+            }
+            
+            // Add password strength indicator
+            password.addEventListener('input', function() {
+                const strength = checkPasswordStrength(password.value);
+                updatePasswordStrengthIndicator(strength);
+            });
+            
+            function checkPasswordStrength(password) {
+                let strength = 0;
+                if (password.length >= 8) strength++;
+                if (password.match(/[a-z]+/)) strength++;
+                if (password.match(/[A-Z]+/)) strength++;
+                if (password.match(/[0-9]+/)) strength++;
+                if (password.match(/[!@#$%^&*(),.?":{}|<>]+/)) strength++;
+                return strength;
+            }
+            
+            function updatePasswordStrengthIndicator(strength) {
+                let strengthText = '';
+                let strengthClass = '';
+                
+                if (password.value.length === 0) {
+                    strengthText = '';
+                    strengthClass = '';
+                } else if (strength <= 2) {
+                    strengthText = 'Weak';
+                    strengthClass = 'weak';
+                } else if (strength <= 4) {
+                    strengthText = 'Moderate';
+                    strengthClass = 'moderate';
+                } else {
+                    strengthText = 'Strong';
+                    strengthClass = 'strong';
+                }
+                
+                // Update or create strength indicator
+                let indicator = document.getElementById('password-strength');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'password-strength';
+                    password.parentNode.insertBefore(indicator, password.nextSibling);
+                }
+                
+                indicator.className = `password-strength ${strengthClass}`;
+                indicator.textContent = strengthText;
             }
         });
     </script>
+    <style>
+        .password-strength {
+            font-size: 0.8rem;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        .weak { color: #e74c3c; }
+        .moderate { color: #f39c12; }
+        .strong { color: #27ae60; }
+    </style>
 </body>
 </html>

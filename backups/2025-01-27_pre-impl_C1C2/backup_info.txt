@@ -1,0 +1,16 @@
+Backup Information
+==================
+Date: 2025-01-27
+Purpose: Pre-implementation backup for C1 & C2 security controls
+Description: Full backup before implementing secure cookies + CSRF protection and rate limiting + lockout
+
+Files Included:
+- server.js
+- /routes/authRoutes.js
+- /routes/recipeRoutes.js
+- /middleware/ (all middleware files)
+- package.json
+- .gitignore
+- All models and configuration files
+
+This backup ensures we can rollback if C1 or C2 implementation causes issues.

@@ -1,0 +1,45 @@
+Git Baseline Instructions for C1 & C2 Implementation
+===================================================
+
+CURRENT GIT STATUS (2025-01-27):
+- Branch: main
+- Status: Up to date with origin/main
+- Staged changes: render.yaml, backend/.env.production, backend/start.sh
+- Modified files: server.js, authRoutes.js, package.json, User.js, etc.
+- Untracked files: .env.example, recipeRoutes.js, test files
+
+RECOMMENDED GIT WORKFLOW:
+
+1. Create baseline branch:
+   git switch -c feat/security-C1C2
+
+2. Stage all current changes:
+   git add -A
+
+3. Create baseline commit:
+   git commit -m "Pre-Implementation Baseline – C1 & C2 Security Controls
+
+   This commit establishes the working baseline before implementing:
+   - C1: Secure Cookies + CSRF Protection
+   - C2: API Rate Limiting + Lockout / CAPTCHA
+
+   Files included:
+   - server.js (main application)
+   - routes/authRoutes.js (authentication routes)
+   - routes/recipeRoutes.js (recipe API routes)
+   - models/User.js (user model)
+   - package.json (dependencies)
+   - All configuration and deployment files"
+
+4. Push baseline to remote:
+   git push -u origin feat/security-C1C2
+
+5. Create backup tag:
+   git tag -a v1.0-pre-C1C2 -m "Pre-C1C2 implementation baseline"
+
+ROLLBACK COMMANDS:
+- Revert to baseline: git reset --hard HEAD
+- Switch back to main: git switch main
+- Delete feature branch: git branch -D feat/security-C1C2
+
+This baseline ensures we can safely implement and test C1 & C2 controls.
