@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: recipe-sharing-platform
+    env: node
+    build:
+      command: "cd backend && npm install"
+      publish: "backend"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        fromDatabase:
+          name: mongodb-recipe-sharing
+          property: connectionString
+    plan: free
+    numInstances: 1
+    healthCheckPath: /
+    autoDeploy: true
+
+databases:
+  - name: mongodb-recipe-sharing
+    databaseName: recipe_sharing
+    user: recipe_user
+    plan: free
+    mongoVersion: "6.0"

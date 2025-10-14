@@ -18,7 +18,8 @@ const { v4: uuidv4 } = require('uuid');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
-const Notification = require('./models/Notification'); 
+const Notification = require('./models/Notification');
+const authRoutes = require('./routes/authRoutes'); 
 function createNotification({ userId, message, type, recipeId }) {
     const notification = new Notification({
       userId,
@@ -31,7 +32,7 @@ function createNotification({ userId, message, type, recipeId }) {
   }
 
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI;
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/recipe-app';
 
 
 
@@ -57,9 +58,23 @@ const logger = winston.createLogger({
     ],
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+// Configure static file serving with proper MIME types
+const serveStatic = require('serve-static');
+const mime = require('mime-types');
 
-// ✅ Apply Middleware BEFORE defining routes
+app.use(express.static(path.join(__dirname, 'public'), {
+    setHeaders: (res, path) => {
+        // Set content type based on file extension
+        const contentType = mime.lookup(path) || 'application/octet-stream';
+        res.setHeader('Content-Type', contentType);
+        
+        // Force JavaScript files to have the correct MIME type
+        if (path.endsWith('.js')) {
+            res.setHeader('Content-Type', 'application/javascript');
+        }
+    },
+    fallthrough: true
+}));
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -75,12 +90,33 @@ app.use(helmet({
 }));
 app.use(express.json()); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
-app.use(cors({
-    origin: ['http://127.0.0.1:5000', 'http://localhost:5000', 'http://localhost:5500'], // Add your frontend origin
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Allow POST and OPTIONS
-    allowedHeaders: ['Content-Type', 'Authorization'], // Allow necessary headers
-    credentials: true
-}));
+// CORS configuration
+const corsOptions = {
+    origin: function (origin, callback) {
+        const allowedOrigins = [
+            'http://127.0.0.1:5000', 
+            'http://localhost:5000', 
+            'http://localhost:5500',
+            'https://anonymous-recipe-sharing.onrender.com'
+        ];
+        
+        if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    credentials: true,
+    preflightContinue: false,
+    optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
+
+// Handle preflight requests
+app.options('*', cors(corsOptions));
 
 // ✅ Configure express-session middleware
 app.use(session({
@@ -156,21 +192,43 @@ app.get('/', (req, res) => {
     }
 });
 
-// ✅ Serve static files (e.g., frontend assets)
-app.use(express.static(path.join(__dirname, 'public')));
+// ✅ API Routes (must come before static files)
+const recipeRoutes = require('./routes/recipeRoutes.js');
+
+// Recipe API routes
+app.use('/api/recipes', recipeRoutes);
+
+// Auth routes
+app.use('/api/auth', authRoutes);
 
 // ✅ Token Validation Middleware
 const authenticate = (req, res, next) => {
-    const authHeader = req.header('Authorization');
-    if (!authHeader) return res.status(401).json({ error: 'Unauthorized' });
+    // Skip authentication for login and register routes
+    if (req.path === '/api/auth/login' || req.path === '/api/auth/register') {
+        return next();
+    }
 
-    const token = authHeader.replace('Bearer ', '');
+    // Get token from header
+    const authHeader = req.header('Authorization');
+    if (!authHeader) {
+        return res.status(401).json({ 
+            success: false,
+            message: 'No token, authorization denied' 
+        });
+    }
+
+    // Verify token
     try {
+        const token = authHeader.replace('Bearer ', '');
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = decoded;
+        req.user = decoded.user; // Attach user to request object
         next();
     } catch (err) {
-        res.status(401).json({ error: 'Invalid token' });
+        console.error('Token verification error:', err);
+        res.status(401).json({ 
+            success: false,
+            message: 'Token is not valid' 
+        });
     }
 };
 
@@ -180,7 +238,9 @@ const isAdmin = (req, res, next) => {
     next();
 };
 
-// ✅ Debugging Middleware
+// Routes are already registered above
+
+// Debugging Middleware
 app.use((req, res, next) => {
     console.log(`➡️ Incoming Request: ${req.method} ${req.url}`);
     next();

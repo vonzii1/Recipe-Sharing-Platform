@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Anonymous Recipe Sharing</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Force black text everywhere */
+    body, body * {
+      color: #000000 !important;
+      -webkit-text-fill-color: #000000 !important;
+    }
+    
+    /* Ensure text is visible on all backgrounds */
+    .card, .modal-content, .recipe-card, .post {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 1px solid #e0e0e0 !important;
+    }
+    
+    /* Override any text color classes */
+    .text-muted, .text-light, .text-white, .text-secondary {
+      color: #333333 !important;
+    }
+    
+    /* Links and buttons */
+    a, .btn {
+      color: #0000EE !important;
+    }
+    
+    /* Form controls */
+    .form-control, select, input, textarea {
+      color: #000000 !important;
+      background-color: #ffffff !important;
+      border: 1px solid #000000 !important;
+    }
+    
+    /* Base styles for recipe cards */
+    .recipe-card, 
+    .recipe-card * {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+    }
+    
+    .recipe-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      height: 100%;
+      color: #000 !important;
+      padding: 15px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .recipe-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .card-img-top {
+      border-bottom: 1px solid rgba(0,0,0,0.125);
+    }
+    .like-count {
+      margin-left: 3px;
+    }
+    .recipe-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .recipe-title {
+      color: #000;
+      font-weight: 600;
+      font-size: 1.25rem;
+      margin: 10px 0;
+    }
+    .recipe-meta {
+      color: #333;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .recipe-description {
+      color: #000;
+      margin-bottom: 15px;
+    }
+    .recipe-actions button {
+      color: #000;
+    }
+    .recipe-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .recipe-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #000 !important;
+      transition: color 0.2s;
+    }
+    .recipe-actions button:hover {
+      color: #000;
+    }
+    
+    /* Force all text in recipe cards to be black */
+    #posts-container .recipe-card,
+    #posts-container .recipe-card *,
+    #posts-container .recipe-card h3,
+    #posts-container .recipe-card p,
+    #posts-container .recipe-card span,
+    /* Ensure text is visible against background */
+    #posts-container .recipe-card {
+      background-color: #fff !important;
+      color: #000000 !important;
+    }
+    
+    /* Force all text inside recipe cards to be black */
+    .recipe-card h3,
+    .recipe-card p,
+    .recipe-card span,
+    .recipe-card div:not(.recipe-actions) {
+      color: #000000 !important;
+    }
+    
+    /* Style for recipe content */
+    .recipe-content {
+      color: #000000 !important;
+    }
+    
+    /* Ensure text is visible on all elements */
+    #posts-container * {
+      color: #000000 !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header>
+    <nav class="navbar navbar-expand-lg custom-navbar">
+      <div class="logo-container">
+        <img src="images/logo.png" alt="Recipe Sharing Logo" class="logo">
+      </div>
+      <ul class="nav-buttons">
+        <li><button class="active"><i class="fas fa-home"></i> <span>Home</span></button></li>
+        <li><button onclick="window.location.href='communities.html'"><i class="fas fa-users"></i> <span>Communities</span></button></li>
+        <li><button onclick="window.location.href='create-post.html'"><i class="fas fa-plus"></i> <span>Create Post</span></button></li>
+      </ul>
+      <div class="search-container">
+        <input type="text" placeholder="Search" onclick="window.location.href='search.html'">
+        <i class="fas fa-times search-clear"></i>
+      </div>
+      <ul class="nav-icons">
+        <li><button onclick="window.location.href='inbox.html'"><i class="fas fa-inbox"></i> <span>Inbox</span></button></li>
+        <li><button onclick="window.location.href='chat.html'"><i class="fas fa-comment-dots"></i> <span>Chat</span></button></li>
+        <li>
+            <button onclick="window.location.href='profile.html'">
+              <span class="profile-icon" id="profile-icon">
+                <img id="profile-avatar" src="images/default-avatar.png" alt="User" class="profile-icon-img" />
+              </span>
+            </button>
+          </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- User Posts Section -->
+    <section class="user-posts">
+      <div class="container">
+        <div class="row mb-4">
+          <div class="col-md-8 mx-auto text-center">
+            <h2 class="mb-3">Community Recipes</h2>
+            <p class="text-muted">Discover recipes shared by our community members</p>
+            <div class="d-flex justify-content-center gap-2 mb-4">
+              <a href="create-post.html" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Create Post
+              </a>
+              <a href="search.html" class="btn btn-outline-secondary">
+                <i class="fas fa-search me-2"></i>Search API Recipes
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- User Posts Feed -->
+        <div id="user-posts-container" class="row g-4">
+          <!-- User posts will be loaded here -->
+          <div class="col-12 text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading community recipes...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Section -->
+  <footer>
+    <p> Anonymous Recipe Sharing, Inc. 2024. We love our users!</p>
+  </footer>
+
+  <!-- Recipe Details Modal -->
+  <div class="modal fade" id="recipeModal" tabindex="-1" role="dialog" aria-labelledby="recipeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="recipeModalLabel">Recipe Details</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" id="recipeModalBody">
+          <div class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/recipeService.js"></script>
+  <script>
+    // Function to format date
+    function formatDate(dateString) {
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      return new Date(dateString).toLocaleDateString(undefined, options);
+    }
+
+    // Function to view recipe details in modal
+    async function viewRecipe(recipeId) {
+        try {
+            const modal = new bootstrap.Modal(document.getElementById('recipeModal'));
+            const modalBody = document.getElementById('recipeModalBody');
+            
+            // Show loading state
+            modalBody.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>`;
+            
+            // Show modal
+            modal.show();
+            
+            // Fetch recipe details
+            const response = await fetch(`/api/recipes/${recipeId}`);
+            if (!response.ok) throw new Error('Failed to fetch recipe details');
+            
+            const recipe = await response.json();
+            
+            // Format ingredients
+            const ingredients = recipe.extendedIngredients?.map(ing => 
+                `<li>${ing.original}</li>`
+            ).join('') || '<li>No ingredients listed</li>';
+            
+            // Format instructions
+            const instructions = recipe.analyzedInstructions?.[0]?.steps?.map(step => 
+                `<li>${step.step}</li>`
+            ).join('') || '<li>No instructions available</li>';
+            
+            // Update modal content
+            modalBody.innerHTML = `
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="${recipe.image || 'images/placeholder-recipe.jpg'}" 
+                                 alt="${recipe.title}" 
+                                 class="img-fluid rounded mb-3">
+                            <h3>${recipe.title}</h3>
+                            <p class="text-muted">Ready in ${recipe.readyInMinutes} minutes • ${recipe.servings} servings</p>
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-outline-primary" onclick="likeRecipe('${recipeId}', this)">
+                                    <i class="far fa-thumbs-up"></i> Like
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="favoriteRecipe('${recipeId}', this)">
+                                    <i class="far fa-heart"></i> Save
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Ingredients</h4>
+                            <ul class="mb-4">${ingredients}</ul>
+                            
+                            <h4>Instructions</h4>
+                            <ol>${instructions}</ol>
+                            
+                            ${recipe.sourceUrl ? `
+                                <div class="mt-4">
+                                    <a href="${recipe.sourceUrl}" target="_blank" class="btn btn-primary">
+                                        View Original Recipe
+                                    </a>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>`;
+                
+        } catch (error) {
+            console.error('Error loading recipe:', error);
+            modalBody.innerHTML = `
+                <div class="alert alert-danger">
+                    Failed to load recipe details. Please try again later.
+                </div>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>`;
+        }
+    }
+
+    // Function to load all user-created recipes
+    async function loadAllRecipes() {
+        const container = document.getElementById('user-posts-container');
+        const loadingHTML = `
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading community recipes...</p>
+            </div>`;
+        
+        // Show loading state
+        container.innerHTML = loadingHTML;
+        
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/recipes/user', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to fetch recipes');
+            }
+            
+            const { recipes } = await response.json();
+            
+            if (recipes.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                        <h4>No recipes found</h4>
+                        <p class="text-muted">Be the first to share a recipe!</p>
+                        <a href="create-post.html" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus me-2"></i>Create Your First Recipe
+                        </a>
+                    </div>`;
+                return;
+            }
+            
+            // Clear loading state
+            container.innerHTML = '';
+            
+            // Display each recipe
+            recipes.forEach(recipe => {
+                const recipeCard = createRecipeCard(recipe);
+                if (recipeCard) {
+                    container.appendChild(recipeCard);
+                }
+            });
+            
+        } catch (error) {
+            console.error('Error loading recipes:', error);
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h4>Error Loading Recipes</h4>
+                    <p class="text-muted">Failed to load recipes. Please try again later.</p>
+                    <button onclick="loadAllRecipes()" class="btn btn-outline-primary mt-3">
+                        <i class="fas fa-sync-alt me-2"></i>Retry
+                    </button>
+                </div>`;
+        }
+    }
+
+    // Function to create recipe card HTML
+    function createRecipeCard(recipe) {
+      if (!recipe) return null;
+      
+      // Ensure we have all required fields with fallbacks
+      const recipeId = recipe._id || recipe.recipe_id || Date.now().toString();
+      const title = recipe.title || 'Untitled Recipe';
+      const description = recipe.description || recipe.summary || 'No description available';
+      const imageUrl = recipe.imageUrl || recipe.image || 'images/recipe-placeholder.jpg';
+      const authorName = recipe.author_name || (recipe.author ? recipe.author.displayName : 'Anonymous');
+      const authorAvatar = recipe.author_avatar || (recipe.author ? recipe.author.picture : 'images/default-avatar.png');
+      const uploadDate = recipe.uploadDate || recipe.date_created ? 
+          new Date(recipe.uploadDate || recipe.date_created).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric'
+          }) : 'Recently';
+      
+      const likesCount = recipe.likes_count || (recipe.likes ? recipe.likes.length : 0);
+      const commentsCount = recipe.comments_count || (recipe.comments ? recipe.comments.length : 0);
+      const isLiked = recipe.isLiked || false;
+      const isFavorited = recipe.isFavorited || false;
+      
+      // Create the recipe card element
+      const recipeCard = document.createElement('div');
+      recipeCard.className = 'recipe-card';
+      
+      // Set inner HTML with template literal
+      recipeCard.innerHTML = `
+        <!-- Recipe Image -->
+        <img src="${imageUrl}" alt="${title}" class="recipe-image" 
+             onerror="this.onerror=null; this.src='images/recipe-placeholder.jpg';">
+        
+        <!-- Recipe Content -->
+        <div class="recipe-content">
+          <!-- Title -->
+          <h3 class="recipe-title">${title}</h3>
+          
+          <!-- Author and Date -->
+          <div class="recipe-meta">
+            <img src="${authorAvatar}" alt="${authorName}" class="recipe-avatar"
+                 onerror="this.onerror=null; this.src='images/default-avatar.png';">
+            <div>
+              <p class="recipe-author">${authorName}</p>
+              <p class="recipe-date">${uploadDate}</p>
+            </div>
+          </div>
+          
+          <!-- Description -->
+          <p class="recipe-description">${description}</p>
+          
+          <!-- Stats -->
+          <div class="recipe-stats">
+            <div class="stat-item">
+              <i class="far fa-thumbs-up"></i>
+              <span>${likesCount}</span>
+            </div>
+            <div class="stat-item">
+              <i class="far fa-comment"></i>
+              <span>${commentsCount} comments</span>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <!-- Like Button with Reaction -->
+            <div class="reaction-wrapper">
+              <button type="button" 
+                      class="action-btn like-btn ${isLiked ? 'active' : ''}"
+                      onclick="likeRecipe('${recipeId}')">
+                <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <span>Like</span>
+              </button>
+              
+              <!-- Reaction Bar (hidden by default) -->
+              <div class="reaction-bar">
+                <span class="reaction-emoji" data-reaction="like" title="Like">👍</span>
+                <span class="reaction-emoji" data-reaction="love" title="Love">❤️</span>
+                <span class="reaction-emoji" data-reaction="haha" title="Haha">😄</span>
+                <span class="reaction-emoji" data-reaction="wow" title="Wow">😲</span>
+                <span class="reaction-emoji" data-reaction="sad" title="Sad">😢</span>
+                <span class="reaction-emoji" data-reaction="angry" title="Angry">😡</span>
+              </div>
+            </div>
+            
+            <!-- Comment Button -->
+            <button type="button" 
+                    class="action-btn"
+                    onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>Comment</span>
+            </button>
+            
+            <!-- Save Button -->
+            <button type="button" 
+                    class="action-btn ${isFavorited ? 'active' : ''}"
+                    onclick="favoriteRecipe('${recipeId}')">
+              <i class="${isFavorited ? 'fas' : 'far'} fa-bookmark"></i>
+              <span>Save</span>
+            </button>
+          </div>
+          
+          <!-- Comments Section (hidden by default) -->
+          <div class="comments-section" id="comments-${recipeId}">
+            <div class="comment-list" id="comment-list-${recipeId}">
+              <!-- Comments will be loaded here -->
+            </div>
+            
+            <!-- Add Comment -->
+            <div class="comment-input">
+              <input type="text" 
+                     id="comment-input-${recipeId}" 
+                     placeholder="Write a comment..."
+                     onkeypress="if(event.key === 'Enter') submitComment('${recipeId}')">
+              <button type="button" onclick="submitComment('${recipeId}')">Post</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Add event listeners for reaction emojis
+      const reactionEmojis = recipeCard.querySelectorAll('.reaction-emoji');
+      reactionEmojis.forEach(emoji => {
+        emoji.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const reaction = emoji.dataset.reaction;
+          reactToRecipe(recipeId, reaction, emoji);
+        });
+      });
+      
+      return recipeCard;
+    }
+          
+          .action-btn.active {
+            color: #1877f2 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            display: flex !important;
+            background: #ffffff !important;
+            border-radius: 24px !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            padding: 4px 8px !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+            z-index: 1000 !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            margin: 0 2px !important;
+            cursor: pointer !important;
+            transition: transform 0.2s ease !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.2) translateY(-5px) !important;
+          }
+          
+          .comments-section {
+            max-height: 0 !important;
+            overflow: hidden !important;
+            transition: max-height 0.3s ease !important;
+            border-top: 1px solid #eee !important;
+          }
+          
+          .comments-section.visible {
+            max-height: 500px !important;
+            padding-top: 12px !important;
+          }
+          
+          .comment-list {
+            max-height: 300px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 20px !important;
+            outline: none !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .comment-input button {
+            margin-left: 8px !important;
+            padding: 0 16px !important;
+            background: #1877f2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: background 0.2s ease !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }
+          
+          .comment {
+            display: flex !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .comment-content {
+            flex: 1 !important;
+            background: #f0f2f5 !important;
+            padding: 8px 12px !important;
+            border-radius: 18px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.4 !important;
+          }
+          
+          .comment-author {
+            font-weight: 600 !important;
+            margin-right: 4px !important;
+            color: #050505 !important;
+          }
+          
+          .comment-text {
+            color: #050505 !important;
+            word-break: break-word !important;
+          }
+          
+          .comment-actions {
+            display: flex !important;
+            margin-top: 4px !important;
+            font-size: 0.75rem !important;
+            color: #65676b !important;
+          }
+          
+          .comment-action {
+            margin-right: 12px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-action:hover {
+            text-decoration: underline !important;
+          }`;
+        document.head.appendChild(style);
+      }
+          
+          /* Recipe card styling */
+          .recipe-card {
+            background: #ffffff !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+            overflow: hidden !important;
+            margin-bottom: 20px !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+          }
+          
+          .recipe-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+          }
+          
+          .recipe-image {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+            border-bottom: 1px solid #eee !important;
+          }
+          
+          .recipe-content {
+            padding: 16px !important;
+          }
+          
+          .recipe-title {
+            font-size: 1.25rem !important;
+            margin: 0 0 8px 0 !important;
+            color: #000000 !important;
+          }
+          
+          .recipe-meta {
+            display: flex !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .recipe-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-author {
+            margin: 0 !important;
+            font-weight: 500 !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .recipe-date {
+            margin: 0 !important;
+            font-size: 0.8rem !important;
+            color: #666 !important;
+          }
+          
+          .recipe-description {
+            color: #333 !important;
+            margin-bottom: 16px !important;
+            line-height: 1.5 !important;
+          }
+          
+          .recipe-stats {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            border-top: 1px solid #eee !important;
+            border-bottom: 1px solid #eee !important;
+            margin-bottom: 12px !important;
+            color: #666 !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .stat-item {
+            display: flex !important;
+            align-items: center !important;
+            cursor: pointer !important;
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+          }
+          
+          .stat-item:hover {
+            background: #f5f5f5 !important;
+          }
+          
+          .stat-item i {
+            margin-right: 4px !important;
+          }
+          
+          .action-buttons {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            margin-bottom: 8px !important;
+          }
+          
+          .action-btn {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 8px !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 4px !important;
+            color: #65676b !important;
+            font-size: 0.9rem !important;
+            cursor: pointer !important;
+            transition: background 0.2s ease !important;
+          }
+          
+          .action-btn:hover {
+            background: #f5f5f5 !important;
+          }
+          
+          .action-btn i {
+            margin-right: 8px !important;
+          }
+          
+          .action-btn.like-btn {
+            position: relative !important;
+          }
+          
+          .action-btn.active {
+            color: #1877f2 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            display: flex !important;
+            background: #ffffff !important;
+            border-radius: 24px !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            padding: 4px 8px !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+            z-index: 1000 !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            margin: 0 2px !important;
+            cursor: pointer !important;
+            transition: transform 0.2s ease !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.2) translateY(-5px) !important;
+          }
+          
+          .comments-section {
+            max-height: 0 !important;
+            overflow: hidden !important;
+            transition: max-height 0.3s ease !important;
+            border-top: 1px solid #eee !important;
+          }
+          
+          .comments-section.visible {
+            max-height: 500px !important;
+            padding-top: 12px !important;
+          }
+          
+          .comment-list {
+            max-height: 300px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 20px !important;
+            outline: none !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .comment-input button {
+            margin-left: 8px !important;
+            padding: 0 16px !important;
+            background: #1877f2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: background 0.2s ease !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }
+          
+          .comment {
+            display: flex !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .comment-content {
+            flex: 1 !important;
+            background: #f0f2f5 !important;
+            padding: 8px 12px !important;
+            border-radius: 18px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.4 !important;
+          }
+          
+          .comment-author {
+            font-weight: 600 !important;
+            margin-right: 4px !important;
+            color: #050505 !important;
+          }
+          
+          .comment-text {
+            color: #050505 !important;
+            word-break: break-word !important;
+          }
+          
+          .comment-actions {
+            display: flex !important;
+            margin-top: 4px !important;
+            font-size: 0.75rem !important;
+            color: #65676b !important;
+          }
+          
+          .comment-action {
+            margin-right: 12px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-action:hover {
+            text-decoration: underline !important;
+          }`;
+        document.head.appendChild(style);
+      }`;
+        document.head.appendChild(style);
+      }
+      
+      // Create the recipe card element
+      const recipeCard = document.createElement('div');
+      recipeCard.className = 'recipe-card';
+      recipeCard.dataset.recipeId = recipeId;
+      
+      // Build the HTML for the recipe card
+      recipeCard.innerHTML = `
+        <!-- Recipe Image -->
+        <img src="${imageUrl}" alt="${title}" class="recipe-image" 
+             onerror="this.onerror=null; this.src='images/recipe-placeholder.jpg';">
+        
+        <!-- Recipe Content -->
+        <div class="recipe-content">
+          <!-- Title -->
+          <h3 class="recipe-title">${title}</h3>
+          
+          <!-- Author and Date -->
+          <div class="recipe-meta">
+            <img src="${authorAvatar}" alt="${authorName}" class="recipe-avatar" 
+                 onerror="this.onerror=null; this.src='images/default-avatar.png';">
+            <div>
+              <p class="recipe-author">${authorName}</p>
+              <p class="recipe-date">${uploadDate}</p>
+            </div>
+          </div>
+          
+          <!-- Description -->
+          <p class="recipe-description">${description}</p>
+          
+          <!-- Stats -->
+          <div class="recipe-stats">
+            <div class="stat-item">
+              <i class="far fa-thumbs-up"></i>
+              <span>${likesCount}</span>
+            </div>
+            <div class="stat-item" onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>${commentsCount} comments</span>
+            </div>
+            <div class="stat-item">
+              <i class="far fa-share-square"></i>
+              <span>Share</span>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <!-- Like Button with Reaction -->
+            <div class="reaction-wrapper">
+              <button class="action-btn like-btn ${isLiked ? 'active' : ''}" 
+                      data-recipe-id="${recipeId}"
+                      onclick="likeRecipe('${recipeId}', this)">
+                <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <span>Like</span>
+              </button>
+              <div class="reaction-bar">
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'like', this)">👍</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'love', this)">❤️</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'laugh', this)">😆</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'wow', this)">😮</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'sad', this)">😢</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'angry', this)">😠</span>
+              </div>
+            </div>
+            
+            <!-- Comment Button -->
+            <button class="action-btn" onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>Comment</span>
+            </button>
+            
+            <!-- Save Button -->
+            <button class="action-btn ${isFavorited ? 'active' : ''}" 
+                    onclick="favoriteRecipe('${recipeId}', this)">
+              <i class="${isFavorited ? 'fas' : 'far'} fa-bookmark"></i>
+              <span>Save</span>
+            </button>
+          </div>
+          
+          <!-- Comments Section (initially hidden) -->
+          <div class="comments-section" id="comments-${recipeId}">
+            <div class="comment-list" id="comment-list-${recipeId}">
+              <!-- Comments will be loaded here -->
+            </div>
+            <div class="comment-input">
+              <input type="text" id="comment-input-${recipeId}" placeholder="Write a comment...">
+              <button onclick="submitComment('${recipeId}')">Post</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      return recipeCard;
+          
+          
+          .recipe-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+          }
+          
+          .recipe-image {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-content {
+            padding: 16px !important;
+          }
+          
+          .recipe-title {
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            color: #1a1a1a !important;
+          }
+          
+          .recipe-description {
+            color: #4a4a4a !important;
+            margin-bottom: 12px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.5 !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 3 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+          
+          .recipe-meta {
+            display: flex !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .recipe-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-author {
+            font-weight: 500 !important;
+            color: #1a1a1a !important;
+            font-size: 0.9rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-date {
+            color: #6c757d !important;
+            font-size: 0.8rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-stats {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            border-top: 1px solid #e9ecef !important;
+            margin-top: 12px !important;
+            color: #6c757d !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .stat-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            cursor: pointer !important;
+          }
+          
+          .action-buttons {
+            display: flex !important;
+            justify-content: space-between !important;
+            border-top: 1px solid #e9ecef !important;
+            padding-top: 8px !important;
+          }
+          
+          .action-btn {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 8px !important;
+            border: none !important;
+            background: none !important;
+            color: #65676B !important;
+            font-weight: 500 !important;
+            border-radius: 4px !important;
+            transition: background-color 0.2s !important;
+            cursor: pointer !important;
+          }
+          
+          .action-btn:hover {
+            background-color: #f0f2f5 !important;
+          }
+          
+          .action-btn i {
+            font-size: 1.1rem !important;
+          }
+          
+          .action-btn.active {
+            color: #1877F2 !important;
+          }
+          
+          /* Reaction bar styles */
+          .reaction-wrapper {
+            position: relative !important;
+            flex: 1 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: white !important;
+            border-radius: 20px !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15) !important;
+            padding: 4px 8px !important;
+            display: flex !important;
+            gap: 4px !important;
+            z-index: 1000 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            cursor: pointer !important;
+            transition: transform 0.2s !important;
+            padding: 2px !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.3) !important;
+          }
+          
+          /* Comments section */
+          .comments-section {
+            display: none !important;
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+            border-top: 1px solid #e9ecef !important;
+          }
+          
+          .comment-list {
+            max-height: 200px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 20px !important;
+            outline: none !important;
+          }
+          
+          .comment-input button {
+            background: #1877F2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            padding: 8px 16px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }`;
+        document.head.appendChild(style);
+      }
+          
+          
+          .recipe-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+          }
+          
+          .recipe-image {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-content {
+            padding: 16px !important;
+          }
+          
+          .recipe-title {
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            color: #1a1a1a !important;
+          }
+          
+          .recipe-description {
+            color: #4a4a4a !important;
+            margin-bottom: 12px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.5 !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 3 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+          
+          .recipe-meta {
+            display: flex !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .recipe-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-author {
+            font-weight: 500 !important;
+            color: #1a1a1a !important;
+            font-size: 0.9rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-date {
+            color: #6c757d !important;
+            font-size: 0.8rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-stats {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            border-top: 1px solid #e9ecef !important;
+            margin-top: 12px !important;
+            color: #6c757d !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .stat-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            cursor: pointer !important;
+          }
+          
+          .action-buttons {
+            display: flex !important;
+            justify-content: space-between !important;
+            border-top: 1px solid #e9ecef !important;
+            padding-top: 8px !important;
+          }
+          
+          .action-btn {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 8px !important;
+            border: none !important;
+            background: none !important;
+            color: #65676B !important;
+            font-weight: 500 !important;
+            border-radius: 4px !important;
+            transition: background-color 0.2s !important;
+            cursor: pointer !important;
+          }
+          
+          .action-btn:hover {
+            background-color: #f0f2f5 !important;
+          }
+          
+          .action-btn i {
+            font-size: 1.1rem !important;
+          }
+          
+          .action-btn.active {
+            color: #1877F2 !important;
+          }
+          
+          /* Reaction bar styles */
+          .reaction-wrapper {
+            position: relative !important;
+            flex: 1 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: white !important;
+            border-radius: 20px !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15) !important;
+            padding: 4px 8px !important;
+            display: flex !important;
+            gap: 4px !important;
+            z-index: 1000 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            cursor: pointer !important;
+            transition: transform 0.2s !important;
+            padding: 2px !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.3) !important;
+          }
+          
+          /* Comments section */
+          .comments-section {
+            display: none !important;
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+            border-top: 1px solid #e9ecef !important;
+          }
+          
+          .comment-list {
+            max-height: 200px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 20px !important;
+            outline: none !important;
+          }
+          
+          .comment-input button {
+            background: #1877F2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            padding: 8px 16px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }`;
+        document.head.appendChild(style);
+      }
+      
+      // Create the recipe card element
+      const recipeCard = document.createElement('div');
+      recipeCard.className = 'recipe-card';
+      recipeCard.dataset.recipeId = recipeId;
+      
+      // Build the HTML for the recipe card
+      recipeCard.innerHTML = `
+        <!-- Recipe Image -->
+        <img src="${imageUrl}" alt="${title}" class="recipe-image" 
+             onerror="this.onerror=null; this.src='images/recipe-placeholder.jpg';">
+        
+        <!-- Recipe Content -->
+        <div class="recipe-content">
+          <!-- Title -->
+          <h3 class="recipe-title">${title}</h3>
+          
+          <!-- Author and Date -->
+          <div class="recipe-meta">
+            <img src="${authorAvatar}" alt="${authorName}" class="recipe-avatar" 
+                 onerror="this.onerror=null; this.src='images/default-avatar.png';">
+            <div>
+              <p class="recipe-author">${authorName}</p>
+              <p class="recipe-date">${uploadDate}</p>
+            </div>
+          </div>
+          
+          <!-- Description -->
+          <p class="recipe-description">${description}</p>
+          
+          <!-- Stats -->
+          <div class="recipe-stats">
+            <div class="stat-item">
+              <i class="far fa-thumbs-up"></i>
+              <span>${likesCount}</span>
+            </div>
+            <div class="stat-item" onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>${commentsCount} comments</span>
+            </div>
+            <div class="stat-item">
+              <i class="far fa-share-square"></i>
+              <span>Share</span>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <!-- Like Button with Reaction -->
+            <div class="reaction-wrapper">
+              <button class="action-btn like-btn ${isLiked ? 'active' : ''}" 
+                      data-recipe-id="${recipeId}"
+                      onclick="likeRecipe('${recipeId}', this)">
+                <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <span>Like</span>
+              </button>
+              <div class="reaction-bar">
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'like', this)">👍</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'love', this)">❤️</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'laugh', this)">😆</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'wow', this)">😮</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'sad', this)">😢</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'angry', this)">😠</span>
+              </div>
+            </div>
+            
+            <!-- Comment Button -->
+            <button class="action-btn" onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>Comment</span>
+            </button>
+            
+            <!-- Save Button -->
+            <button class="action-btn ${isFavorited ? 'active' : ''}" 
+                    onclick="favoriteRecipe('${recipeId}', this)">
+              <i class="${isFavorited ? 'fas' : 'far'} fa-bookmark"></i>
+              <span>Save</span>
+            </button>
+          </div>
+          
+          <!-- Comments Section (initially hidden) -->
+          <div class="comments-section" id="comments-${recipeId}">
+            <div class="comment-list" id="comment-list-${recipeId}">
+              <!-- Comments will be loaded here -->
+            </div>
+            <div class="comment-input">
+              <input type="text" id="comment-input-${recipeId}" placeholder="Write a comment...">
+              <button onclick="submitComment('${recipeId}')">Post</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      return recipeCard;
+          
+          
+          .recipe-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+          }
+          
+          .recipe-image {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-content {
+            padding: 16px !important;
+          }
+          
+          .recipe-title {
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            color: #1a1a1a !important;
+          }
+          
+          .recipe-description {
+            color: #4a4a4a !important;
+            margin-bottom: 12px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.5 !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 3 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+          
+          .recipe-meta {
+            display: flex !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .recipe-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-author {
+            font-weight: 500 !important;
+            color: #1a1a1a !important;
+            font-size: 0.9rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-date {
+            color: #6c757d !important;
+            font-size: 0.8rem !important;
+            margin: 0 !important;
+            line-height: 1.2 !important;
+          }
+          
+          .recipe-stats {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            border-top: 1px solid #e9ecef !important;
+            margin-top: 12px !important;
+            color: #6c757d !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .stat-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            cursor: pointer !important;
+          }
+          
+          .action-buttons {
+            display: flex !important;
+            justify-content: space-between !important;
+            border-top: 1px solid #e9ecef !important;
+            padding-top: 8px !important;
+          }
+          
+          .action-btn {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 8px !important;
+            border: none !important;
+            background: none !important;
+            color: #65676B !important;
+            font-weight: 500 !important;
+            border-radius: 4px !important;
+            transition: background-color 0.2s !important;
+            cursor: pointer !important;
+          }
+          
+          .action-btn:hover {
+            background-color: #f0f2f5 !important;
+          }
+          
+          .action-btn i {
+            font-size: 1.1rem !important;
+          }
+          
+          .action-btn.active {
+            color: #1877F2 !important;
+          }
+          
+          /* Reaction bar styles */
+          .reaction-wrapper {
+            position: relative !important;
+            flex: 1 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: white !important;
+            border-radius: 20px !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15) !important;
+            padding: 4px 8px !important;
+            display: flex !important;
+            gap: 4px !important;
+            z-index: 1000 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            cursor: pointer !important;
+            transition: transform 0.2s !important;
+            padding: 2px !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.3) !important;
+          }
+          
+          /* Comments section */
+          .comments-section {
+            display: none !important;
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+            border-top: 1px solid #e9ecef !important;
+          }
+          
+          .comment-list {
+            max-height: 200px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 20px !important;
+            outline: none !important;
+          }
+          
+          .comment-input button {
+            background: #1877F2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            padding: 8px 16px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }`;
+        document.head.appendChild(style);
+          }
+          
+          .action-btn:hover {
+            background-color: #f0f2f5 !important;
+          }
+          
+          .action-btn i {
+            font-size: 1.1rem !important;
+          }
+          
+          .action-btn.active {
+            color: #1877F2 !important;
+          }
+          
+          /* Reaction bar styles */
+          .reaction-wrapper {
+            position: relative !important;
+            flex: 1 !important;
+          }
+          
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: white !important;
+            border-radius: 20px !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15) !important;
+            padding: 4px 8px !important;
+            display: flex !important;
+            gap: 4px !important;
+            z-index: 1000 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+          }
+          
+          .reaction-wrapper:hover .reaction-bar {
+            opacity: 1 !important;
+            visibility: visible !important;
+            bottom: 45px !important;
+          }
+          
+          .reaction-emoji {
+            font-size: 1.5rem !important;
+            cursor: pointer !important;
+            transition: transform 0.2s !important;
+            padding: 2px !important;
+          }
+          
+          .reaction-emoji:hover {
+            transform: scale(1.3) !important;
+          }
+          
+          /* Comments section */
+          .comments-section {
+            display: none !important;
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+            border-top: 1px solid #e9ecef !important;
+          }
+          
+          .comment-list {
+            max-height: 200px !important;
+            overflow-y: auto !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .comment-input {
+            display: flex !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
+          }
+          
+          .comment-input input {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 20px !important;
+            outline: none !important;
+          }
+          
+          .comment-input button {
+            background: #1877F2 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 20px !important;
+            padding: 8px 16px !important;
+            cursor: pointer !important;
+          }
+          
+          .comment-input button:hover {
+            background: #166fe5 !important;
+          }`;
+        document.head.appendChild(style);
+      }
+      
+      // Create the recipe card element
+      const recipeCard = document.createElement('div');
+      recipeCard.className = 'recipe-card';
+      recipeCard.dataset.recipeId = recipeId;
+      
+      // Build the HTML for the recipe card
+      recipeCard.innerHTML = `
+        <!-- Recipe Image -->
+        <img src="${imageUrl}" alt="${title}" class="recipe-image" 
+             onerror="this.onerror=null; this.src='images/recipe-placeholder.jpg';">
+        
+        <!-- Recipe Content -->
+        <div class="recipe-content">
+          <!-- Title -->
+          <h3 class="recipe-title">${title}</h3>
+          
+          <!-- Author and Date -->
+          <div class="recipe-meta">
+            <img src="${authorAvatar}" alt="${authorName}" class="recipe-avatar" 
+                 onerror="this.onerror=null; this.src='images/default-avatar.png';">
+            <div>
+              <p class="recipe-author">${authorName}</p>
+              <p class="recipe-date">${uploadDate}</p>
+            </div>
+          </div>
+          
+          <!-- Description -->
+          <p class="recipe-description">${description}</p>
+          
+          <!-- Stats -->
+          <div class="recipe-stats">
+            <div class="stat-item">
+              <i class="far fa-thumbs-up"></i>
+              <span>${likesCount}</span>
+            </div>
+            <div class="stat-item" onclick="toggleComments('${recipeId}')" style="cursor: pointer;">
+              <i class="far fa-comment"></i>
+              <span>${commentsCount} comments</span>
+            </div>
+            <div class="stat-item">
+              <i class="far fa-share-square"></i>
+              <span>Share</span>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <!-- Like Button with Reaction -->
+            <div class="reaction-wrapper">
+              <button class="action-btn like-btn ${isLiked ? 'active' : ''}" 
+                      data-recipe-id="${recipeId}"
+                      onclick="likeRecipe('${recipeId}', this)">
+                <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <span>Like</span>
+              </button>
+              <div class="reaction-bar">
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'like', this)">👍</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'love', this)">❤️</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'laugh', this)">😆</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'wow', this)">😮</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'sad', this)">😢</span>
+                <span class="reaction-emoji" onclick="addReaction('${recipeId}', 'angry', this)">😠</span>
+              </div>
+            </div>
+            
+            <!-- Comment Button -->
+            <button class="action-btn" onclick="toggleComments('${recipeId}')">
+              <i class="far fa-comment"></i>
+              <span>Comment</span>
+            </button>
+            
+            <!-- Save Button -->
+            <button class="action-btn ${isFavorited ? 'active' : ''}" 
+                    onclick="favoriteRecipe('${recipeId}', this)">
+              <i class="${isFavorited ? 'fas' : 'far'} fa-bookmark"></i>
+              <span>Save</span>
+            </button>
+          </div>
+          
+          <!-- Comments Section (initially hidden) -->
+          <div class="comments-section" id="comments-${recipeId}">
+            <div class="comment-list" id="comment-list-${recipeId}">
+              <!-- Comments will be loaded here -->
+            </div>
+            <div class="comment-input">
+              <input type="text" id="comment-input-${recipeId}" placeholder="Write a comment...">
+              <button onclick="submitComment('${recipeId}')">Post</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      return recipeCard;
+          
+          
+          .recipe-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+          }
+          
+          .recipe-image {
+            width: 100% !important;
+            height: 200px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-content {
+            padding: 16px !important;
+          }
+          
+          .recipe-title {
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            color: #1a1a1a !important;
+          }
+          
+          .recipe-description {
+            color: #4a4a4a !important;
+            margin-bottom: 12px !important;
+            font-size: 0.9rem !important;
+            line-height: 1.5 !important;
+          }
+          
+          .recipe-meta {
+            display: flex !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+          }
+          
+          .recipe-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            margin-right: 8px !important;
+            object-fit: cover !important;
+          }
+          
+          .recipe-author {
+            font-weight: 500 !important;
+            color: #1a1a1a !important;
+            font-size: 0.9rem !important;
+          }
+          
+          .recipe-date {
+            color: #6c757d !important;
+            font-size: 0.8rem !important;
+          }
+          
+          .recipe-stats {
+            display: flex !important;
+            justify-content: space-between !important;
+            padding: 8px 0 !important;
+            border-top: 1px solid #e9ecef !important;
+            margin-top: 12px !important;
+          }
+          
+          .action-buttons {
+            display: flex !important;
+            justify-content: space-between !important;
+            border-top: 1px solid #e9ecef !important;
+            padding-top: 12px !important;
+          }
+          
+          .action-btn {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 8px !important;
+            border: none !important;
+            background: none !important;
+            color: #65676B !important;
+            font-weight: 500 !important;
+            border-radius: 4px !important;
+            transition: background-color 0.2s !important;
+          }
+          
+          .action-btn:hover {
+            background-color: #f0f2f5 !important;
+          }
+          
+          .action-btn i {
+            font-size: 1.1rem !important;
+          }
+          
+          /* Reaction bar styles */
+          .reaction-bar {
+            position: absolute !important;
+            bottom: 40px !important;
+            left: 0 !important;
+            background: white !important;
+            border-radius: 20px !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15) !important;
+            padding: 4px 8px !important;
+            display: flex !important;
+            gap: 2px !important;
+            z-index: 1000 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+          }
+          
+          .reaction-btn:hover .reaction-bar {
+            border: 2px solid #000000 !important;
+            position: relative !important;
+            z-index: 1 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+          }
+          
+          /* Make sure text is not transparent */
+          body #posts-container .recipe-card * {
+            opacity: 1 !important;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+      
+      // Create the recipe card with inline styles
+      return `
+        <div class="recipe-card" style="
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border: 2px solid #000000 !important;
+          padding: 20px !important;
+          margin-bottom: 20px !important;
+          position: relative !important;
+          z-index: 2 !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+        ">
+          <div class="recipe-content" style="
+            color: #000000 !important;
+            -webkit-text-fill-color: #000000 !important;
+          ">
+            ${recipe.image ? `<img 
+              src="${recipe.image}" 
+              alt="${recipe.title}" 
+              class="recipe-image" 
+              style="
+                max-width: 100% !important; 
+                height: auto !important; 
+                display: block !important;
+                margin-bottom: 15px !important;
+              ">` : ''}
+              
+            <h3 class="recipe-title" style="
+              color: #000000 !important;
+              -webkit-text-fill-color: #000000 !important;
+              margin: 10px 0 15px 0 !important;
+              font-size: 1.5rem !important;
+              font-weight: bold !important;
+              line-height: 1.2 !important;
+            ">
+              ${recipe.title || 'Untitled Recipe'}
+            </h3>
+            
+            <div class="recipe-meta mb-3" style="
+              color: #333333 !important;
+              -webkit-text-fill-color: #333333 !important;
+              font-size: 0.9em !important;
+              margin-bottom: 15px !important;
+              opacity: 0.8 !important;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+            ">
+              <img src="${recipe.author_avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(recipe.author_name || 'U') + '&background=random'}" 
+                   alt="${recipe.author_name || 'User'}" 
+                   style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+              <div>
+                <div style="font-weight: 600; color: #000 !important;">${recipe.author_name || 'Anonymous'}</div>
+                <small style="opacity: 0.7;">${recipe.created_at ? new Date(recipe.created_at).toLocaleDateString() : 'Recently'}</small>
+              </div>
+            </div>
+            
+            <!-- Recipe Content -->
+            <div class="recipe-content mb-3" style="
+              color: #000000 !important;
+              -webkit-text-fill-color: #000000 !important;
+              margin: 10px 0 15px 0 !important;
+              line-height: 1.5 !important;
+              font-size: 1rem !important;
+            ">
+              ${recipe.description || 'No description available.'}
+            </div>
+            
+            <!-- Recipe Stats -->
+            <div class="recipe-stats d-flex justify-content-between mb-3" style="
+              color: #65676B !important;
+              font-size: 0.9rem !important;
+              padding: 8px 0 !important;
+              border-top: 1px solid #ddd !important;
+              border-bottom: 1px solid #ddd !important;
+            ">
+              <div class="likes-count" style="display: flex; align-items: center; gap: 4px;">
+                <i class="fas fa-thumbs-up" style="color: #1877F2 !important;"></i>
+                <span>${recipe.likes_count || 0}</span>
+              </div>
+              <div class="comments-count" style="cursor: pointer;" onclick="toggleComments('${recipe._id || recipe.recipe_id}')">
+                ${recipe.comments_count || 0} comments
+              </div>
+              <div class="shares" style="cursor: pointer;">
+                <i class="fas fa-share"></i> Share
+              </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons d-flex justify-content-between" style="
+              padding: 4px 0 !important;
+              border-bottom: 1px solid #ddd !important;
+              margin-bottom: 12px !important;
+            ">
+              <!-- Like/Reaction Button -->
+              <div class="reaction-wrapper" style="position: relative; flex: 1;">
+                <button type="button" 
+                        id="reaction-btn-${recipe._id || recipe.recipe_id}"
+                        class="btn btn-light action-btn like-btn" 
+                        style="
+                          width: 100%;
+                          display: flex !important;
+                          align-items: center !important;
+                          justify-content: center !important;
+                          gap: 8px !important;
+                          padding: 8px 0 !important;
+                          border: none !important;
+                          background: transparent !important;
+                          color: #65676B !important;
+                          font-weight: 600 !important;
+                          border-radius: 4px !important;
+                          transition: all 0.2s !important;
+                        "
+                        onmouseover="showReactionBar('${recipe._id || recipe.recipe_id}')"
+                        onmouseout="hideReactionBar('${recipe._id || recipe.recipe_id}')"
+                        data-reaction="">
+                  <i class="far fa-thumbs-up" style="font-size: 1.2rem !important;"></i>
+                  <span>Like</span>
+                </button>
+                
+                <!-- Reaction Bar -->
+                <div id="reaction-bar-${recipe._id || recipe.recipe_id}" 
+                     class="reaction-bar" 
+                     style="
+                       display: none;
+                       position: absolute;
+                       bottom: 100%;
+                       left: 50%;
+                       transform: translateX(-50%) translateY(-10px);
+                       background: #fff;
+                       padding: 6px 12px;
+                       border-radius: 50px;
+                       box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+                       z-index: 1000;
+                       white-space: nowrap;
+                     "
+                     onmouseover="showReactionBar('${recipe._id || recipe.recipe_id}')"
+                     onmouseout="hideReactionBar('${recipe._id || recipe.recipe_id}')">
+                  <div class="reaction-options" style="display: flex; gap: 8px;">
+                    <span class="reaction-option" 
+                          data-reaction="like" 
+                          title="Like"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'like', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      👍
+                    </span>
+                    <span class="reaction-option" 
+                          data-reaction="love" 
+                          title="Love"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'love', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      ❤️
+                    </span>
+                    <span class="reaction-option" 
+                          data-reaction="haha" 
+                          title="Haha"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'haha', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      😂
+                    </span>
+                    <span class="reaction-option" 
+                          data-reaction="wow" 
+                          title="Wow"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'wow', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      😮
+                    </span>
+                    <span class="reaction-option" 
+                          data-reaction="sad" 
+                          title="Sad"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'sad', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      😢
+                    </span>
+                    <span class="reaction-option" 
+                          data-reaction="angry" 
+                          title="Angry"
+                          onclick="reactToRecipe('${recipe._id || recipe.recipe_id}', 'angry', this)"
+                          style="
+                            font-size: 2rem;
+                            cursor: pointer;
+                            transition: transform 0.2s;
+                            display: inline-block;
+                          "
+                          onmouseover="this.style.transform='scale(1.2) translateY(-5px)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                      😠
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Comment Button -->
+              <button type="button" 
+                      onclick="toggleComments('${recipe._id || recipe.recipe_id}')" 
+                      class="btn btn-light action-btn" 
+                      style="
+                        flex: 1 !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        gap: 8px !important;
+                        padding: 8px 0 !important;
+                        border: none !important;
+                        background: transparent !important;
+                        color: #65676B !important;
+                        font-weight: 600 !important;
+                        border-radius: 4px !important;
+                        transition: background 0.2s !important;
+                      "
+                      onmouseover="this.style.backgroundColor='#f0f2f5'"
+                      onmouseout="this.style.backgroundColor='transparent'">
+                <i class="far fa-comment" style="font-size: 1.2rem !important;"></i>
+                <span>Comment</span>
+              </button>
+              
+              <!-- Save Button -->
+              <button type="button" 
+                      onclick="favoriteRecipe('${recipe._id || recipe.recipe_id}', this)" 
+                      class="btn btn-light action-btn" 
+                      style="
+                        flex: 1 !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        gap: 8px !important;
+                        padding: 8px 0 !important;
+                        border: none !important;
+                        background: transparent !important;
+                        color: #65676B !important;
+                        font-weight: 600 !important;
+                        border-radius: 4px !important;
+                        transition: background 0.2s !important;
+                      "
+                      onmouseover="this.style.backgroundColor='#f0f2f5'"
+                      onmouseout="this.style.backgroundColor='transparent'">
+                <i class="far fa-bookmark" style="font-size: 1.2rem !important;"></i>
+                <span>Save</span>
+              </button>
+              
+              <!-- Report Button -->
+              <div class="dropdown" style="display: flex; justify-content: center; align-items: center;">
+                <button type="button" 
+                        class="btn btn-light action-btn" 
+                        data-bs-toggle="dropdown" 
+                        aria-expanded="false"
+                        style="
+                          padding: 8px 12px !important;
+                          border: none !important;
+                          background: transparent !important;
+                          color: #65676B !important;
+                          border-radius: 4px !important;
+                          transition: background 0.2s !important;
+                        "
+                        onmouseover="this.style.backgroundColor='#f0f2f5'"
+                        onmouseout="this.style.backgroundColor='transparent'">
+                  <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" onclick="reportRecipe('${recipe._id || recipe.recipe_id}'); return false;">
+                    <i class="fas fa-flag me-2"></i>Report post
+                  </a></li>
+                </ul>
+              </div>
+          </div>
+          
+          <div 
+            id="comments-${recipe._id || recipe.recipe_id}" 
+            class="comments-section" 
+            style="
+              display: none !important;
+              margin-top: 15px !important;
+              padding-top: 15px !important;
+              border-top: 1px solid #eee !important;
+            ">
+            <div 
+              class="comment-list" 
+              id="comment-list-${recipe._id || recipe.recipe_id}" 
+              style="
+                color: #000000 !important;
+                -webkit-text-fill-color: #000000 !important;
+                margin-bottom: 15px !important;
+              ">
+            </div>
+            <div 
+              class="comment-input mt-2 d-flex" 
+              style="
+                margin-top: 10px !important;
+                display: flex !important;
+                gap: 10px !important;
+              ">
+              <input 
+                type="text" 
+                class="form-control me-2" 
+                id="comment-input-${recipe._id || recipe.recipe_id}" 
+                placeholder="Write a comment..." 
+                style="
+                  color: #000000 !important;
+                  -webkit-text-fill-color: #000000 !important;
+                  background-color: #ffffff !important;
+                  border: 1px solid #000000 !important;
+                  padding: 8px 12px !important;
+                  border-radius: 4px !important;
+                  flex: 1 !important;
+                ">
+              <button 
+                class="btn btn-primary" 
+                onclick="submitComment('${recipe._id || recipe.recipe_id}')" 
+                style="
+                  background-color: #000000 !important;
+                  color: #ffffff !important;
+                  -webkit-text-fill-color: #ffffff !important;
+                  border: 1px solid #000000 !important;
+                  padding: 8px 20px !important;
+                  border-radius: 4px !important;
+                  cursor: pointer !important;
+                  white-space: nowrap !important;
+                ">
+                Post
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Function to load all user-created recipes
+    async function loadAllRecipes() {
+        const container = document.getElementById('user-posts-container');
+        if (!container) {
+            console.error('User posts container not found');
+            return;
+        }
+        
+        // Show loading state
+        container.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading community recipes...</p>
+            </div>`;
+        
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                throw new Error('No authentication token found');
+            }
+            
+            // Fetch user-created recipes from the API
+            const response = await fetch('/api/recipes/user', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || 'Failed to fetch recipes');
+            }
+            
+            const { recipes } = await response.json();
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            if (!recipes || recipes.length === 0) {
+                // Show empty state if no recipes found
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                        <h4>No recipes found</h4>
+                        <p class="text-muted">Be the first to share a recipe!</p>
+                        <a href="create-post.html" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus me-2"></i>Create Your First Recipe
+                        </a>
+                    </div>`;
+                return;
+            }
+            
+            // Group recipes by date
+            const recipesByDate = {};
+            recipes.forEach(recipe => {
+                const date = new Date(recipe.uploadDate || recipe.date_created).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                if (!recipesByDate[date]) {
+                    recipesByDate[date] = [];
+                }
+                recipesByDate[date].push(recipe);
+            });
+            
+            // Display recipes grouped by date
+            Object.entries(recipesByDate).forEach(([date, dateRecipes]) => {
+                // Add date header
+                const dateHeader = document.createElement('div');
+                dateHeader.className = 'col-12 mb-3';
+                dateHeader.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <hr class="flex-grow-1">
+                        <span class="mx-3 text-muted">${date}</span>
+                        <hr class="flex-grow-1">
+                    </div>`;
+                container.appendChild(dateHeader);
+                
+                // Add recipes for this date
+                dateRecipes.forEach(recipe => {
+                    const recipeCard = createRecipeCard(recipe);
+                    if (recipeCard) {
+                        container.appendChild(recipeCard);
+                    }
+                });
+            });
+            
+        } catch (error) {
+            console.error('Error loading recipes:', error);
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h4>Error Loading Recipes</h4>
+                    <p class="text-muted">${error.message || 'Failed to load recipes. Please try again later.'}</p>
+                    <button onclick="loadAllRecipes()" class="btn btn-outline-primary mt-3">
+                        <i class="fas fa-sync-alt me-2"></i>Retry
+                    </button>
+                </div>`;
+        }
+    }
+
+    // Handle modal accessibility
+    const recipeModal = document.getElementById('recipeModal');
+    if (recipeModal) {
+        recipeModal.addEventListener('show.bs.modal', function() {
+            // When modal is shown
+            this.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            
+            // Focus on the first focusable element when modal opens
+            setTimeout(() => {
+                const closeButton = this.querySelector('[data-bs-dismiss="modal"]');
+                if (closeButton) closeButton.focus();
+            }, 100);
+        });
+        
+        recipeModal.addEventListener('hidden.bs.modal', function() {
+            // When modal is hidden
+            this.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+            
+            // Return focus to the element that opened the modal
+            const focusedElementBeforeModal = document.activeElement;
+            if (focusedElementBeforeModal) {
+                focusedElementBeforeModal.focus();
+            }
+        });
+    }
+
+    // Main initialization when DOM is loaded
+    document.addEventListener('DOMContentLoaded', async () => {
+        console.log('DOM fully loaded');
+        
+        // Check for token in URL (for OAuth redirects)
+        const urlParams = new URLSearchParams(window.location.search);
+        const tokenFromUrl = urlParams.get('token');
+        
+        // If we have a token in URL, save it and clean up the URL
+        if (tokenFromUrl && tokenFromUrl !== 'null') {
+            console.log('Found token in URL, saving to localStorage');
+            localStorage.setItem('token', tokenFromUrl);
+            // Remove token from URL without refreshing
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+
+        // Get token from localStorage
+        const token = localStorage.getItem('token');
+        const profileIcon = document.getElementById('profile-avatar');
+
+        // If no token, redirect to login
+        if (!token) {
+            console.warn('No authentication token found, redirecting to login');
+            window.location.href = '/login.html';
+            return;
+        }
+
+        try {
+            console.log('Verifying user session...');
+            // Verify the token with the server and load user info
+            const [userInfo] = await Promise.all([
+                fetch('/api/user-info', {
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'
+                }).then(async res => {
+                    if (!res.ok) {
+                        const error = await res.text();
+                        console.error('Authentication failed:', error);
+                        throw new Error('Authentication failed');
+                    }
+                    return res.json();
+                })
+            ]);
+
+            console.log('User info loaded:', userInfo);
+
+            // Update user profile if available
+            if (userInfo && userInfo.user) {
+                const { picture, name } = userInfo.user;
+                if (profileIcon) {
+                    profileIcon.src = picture || 'images/default-avatar.png';
+                    profileIcon.alt = name || 'User';
+                }
+                
+                // Load user-created recipes after successful authentication
+                console.log('Loading user recipes...');
+                await loadAllRecipes();
+                
+                // Set up event listeners for the reaction system
+                document.addEventListener('mouseover', function(e) {
+                    if (e.target.closest('.reaction-btn')) {
+                        const recipeId = e.target.closest('.reaction-btn').dataset.recipeId;
+                        if (recipeId) {
+                            showReactionBar(recipeId);
+                        }
+                    }
+                });
+                
+                document.addEventListener('mouseout', function(e) {
+                    if (e.target.closest('.reaction-btn')) {
+                        const recipeId = e.target.closest('.reaction-btn').dataset.recipeId;
+                        if (recipeId) {
+                            hideReactionBar(recipeId);
+                        }
+                    }
+                });
+                
+                // Close reaction bars when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.reaction-bar') && !e.target.closest('.reaction-btn')) {
+                        closeAllReactionBars();
+                    }
+                });
+            }
+
+            // Check for recipe ID in URL for direct linking
+            const recipeId = new URLSearchParams(window.location.search).get('recipe');
+            if (recipeId) {
+                console.log('Found recipe ID in URL:', recipeId);
+                if (typeof scrollToRecipe === 'function') {
+                    scrollToRecipe(recipeId);
+                }
+                if (typeof fetchComments === 'function') {
+                    fetchComments(recipeId);
+                }
+            }
+            
+            // Load user info and saved recipes
+            fetchUserInfo(token);
+            fetchSavedRecipes();
+            
+        } catch (err) {
+            console.error('❌ Error during initialization:', err);
+            // Show error to user
+            const container = document.getElementById('user-posts-container') || document.body;
+            container.innerHTML = `
+                <div class="alert alert-danger m-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <h4>Error Loading Content</h4>
+                    <p class="mb-0">${err.message || 'Please try again later'}</p>
+                    <div class="mt-3">
+                        <button class="btn btn-primary me-2" onclick="window.location.reload()">
+                            <i class="fas fa-sync-alt me-1"></i> Reload Page
+                        </button>
+                        <a href="/login.html" class="btn btn-outline-secondary">
+                            <i class="fas fa-sign-in-alt me-1"></i> Go to Login
+                        </a>
+                    </div>
+                </div>`;
+            
+            // If it's an authentication error, redirect to login
+            if (err.message === 'Authentication failed') {
+                console.log('Authentication failed, redirecting to login');
+                window.location.href = '/login.html';
+            }
+        }
+    });
+
+    function submitComment(recipeId) {
+    const input = document.getElementById(`comment-input-${recipeId}`);
+    const content = input.value.trim();
+    if (!content) return;
+
+    fetch(`/api/recipes/${recipeId}/comments`, {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ comment: content })
+    })
+    .then(res => res.json())
+    .then(() => {
+        input.value = '';
+        fetchComments(recipeId); // ✅ Refresh the comment section
+
+        const commentCountSpan = document.getElementById(`comment-count-${recipeId}`);
+        let current = parseInt(commentCountSpan.textContent);
+        commentCountSpan.textContent = current + 1;
+        
+    })
+    .catch(err => console.error('Error posting comment:', err));
+    }
+
+    function fetchComments(recipeId) {
+    fetch(`/api/recipes/${recipeId}/comments`)
+        .then(res => res.json())
+        .then(comments => {
+        const commentList = document.getElementById(`comment-list-${recipeId}`);
+        commentList.innerHTML = '';
+        comments.forEach(comment => {
+            const div = document.createElement('div');
+            div.className = 'mb-2';
+            div.innerHTML = `<strong>${comment.user_id}</strong>: ${comment.content} <span class="text-muted" style="font-size: 0.8rem;">(${new Date(comment.date_posted).toLocaleString()})</span>`;
+            commentList.appendChild(div);
+        });
+        })
+        .catch(err => console.error('Error loading comments:', err));
+    }
+
+
+    // Function to fetch random recipes from our backend
+    function fetchRandomRecipes() {
+        const postsContainer = document.getElementById('posts-container');
+        if (!postsContainer) return;
+        
+        postsContainer.innerHTML = '<div class="text-center my-5"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+        
+        fetch('/api/recipes/random?number=6')
+            .then(response => response.json())
+            .then(data => {
+                if (!data.recipes || data.recipes.length === 0) {
+                    return showError('No recipes found. Please try again later.');
+                }
+                displayRecipes(data.recipes);
+            })
+            .catch(error => {
+                console.error('❌ Error fetching recipes:', error);
+                showError(`Failed to load recipes. ${error.message}`);
+            });
+    }
+
+    // Function to display recipes in the UI
+    function displayRecipes(recipes) {
+        const postsContainer = document.getElementById('posts-container');
+        if (!postsContainer) return;
+        
+        postsContainer.innerHTML = '';
+        
+        recipes.forEach(recipe => {
+            const postElement = document.createElement('div');
+            postElement.className = 'recipe-card';
+            postElement.innerHTML = `
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">${recipe.title || 'No title'}</h5>
+                        ${recipe.image ? `<img src="${recipe.image}" class="card-img-top mb-3" alt="${recipe.title}">` : ''}
+                        <p class="card-text">${recipe.description || 'No description available.'}</p>
+                        <button onclick="viewRecipe('${recipe.id}')" class="btn btn-primary">View Recipe</button>
+                    </div>
+                </div>
+            `;
+            postsContainer.appendChild(postElement);
+        });
+    }
+
+    // Function to show error messages
+    function showError(message) {
+        const postsContainer = document.getElementById('posts-container');
+        if (postsContainer) {
+            postsContainer.innerHTML = `
+                <div class="alert alert-danger" role="alert">
+                    ${message}
+                </div>
+            `;
+        }
+    }
+
+    function searchRecipes() {
+            const query = document.getElementById('search-query').value;
+            fetch(`https://api.spoonacular.com/recipes/complexSearch?apiKey=${apiKey}&query=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    const postsContainer = document.getElementById('posts-container');
+                    postsContainer.innerHTML = ''; // Clear previous results
+                    data.results.forEach(recipe => {
+                        const postElement = document.createElement('div');
+                        postElement.className = 'card mb-4';
+                        postElement.innerHTML = `
+                            <div class="card-header d-flex align-items-center">
+                                <span class="author-initials me-2">${post.author_id.slice(0, 2).toUpperCase()}</span>
+                                <strong class="me-2">Posted by ${post.author_id}</strong>
+                            </div>
+                            <div class="card-body text-dark">
+                                ${post.imageUrl ? `<img src="${post.imageUrl}" class="img-fluid rounded mb-3" alt="${post.title}" style="max-height: 300px; object-fit: cover;">` : ''}
+                                <h5 class="card-title">${post.title}</h5>
+                                <p class="card-text"><strong>Ingredients:</strong> ${post.ingredients.join(', ')}</p>
+                                <p class="card-text"><strong>Instructions:</strong> ${post.instructions}</p>
+                                <div class="post-actions d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    <button class="btn btn-outline-primary" onclick="likeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-up"></i></button>
+                                    <button class="btn btn-outline-secondary" onclick="dislikeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-down"></i></button>
+                                    <button class="btn btn-outline-dark" onclick="toggleComments('${post.recipe_id}')"><i class="fas fa-comment"></i></button>
+                                </div>
+                                <div>
+                                    <button class="btn btn-outline-danger" onclick="favoriteRecipe('${post.recipe_id}')"><i class="fas fa-heart"></i> Favorite</button>
+                                    <button class="btn btn-outline-warning" onclick="reportRecipe('${post.recipe_id}')"><i class="fas fa-flag"></i> Report</button>
+                                    <button class="btn btn-outline-info" onclick="editRecipe('${post.recipe_id}')">Edit</button>
+                                    <button class="btn btn-outline-danger" onclick="deleteRecipe('${post.recipe_id}')">Delete</button>
+                                </div>
+                                </div>
+                                <div class="comment-section mt-3" id="comment-section-${post.recipe_id}" style="display: none;"></div>
+                            </div>
+                            `;
+                        postsContainer.appendChild(postElement);
+                    });
+                })
+                .catch(error => console.error('Error searching recipes:', error));
+        }
+        
+
+        function viewRecipe(recipeId) {
+            fetch(`https://api.spoonacular.com/recipes/${recipeId}/information?apiKey=${apiKey}`)
+                .then(response => response.json())
+                .then(data => {
+                    alert(`Title: ${data.title}\nIngredients: ${data.extendedIngredients.map(ing => ing.original).join(', ')}\nInstructions: ${data.instructions}`);
+                })
+                .catch(error => console.error('Error fetching recipe details:', error));
+        }
+
+        function saveRecipe(title, image, instructions) {
+            fetch('/api/recipes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title,
+                    ingredients: [], // Add ingredients if available
+                    instructions,
+                    author_id: 'api' // Indicate that this is an API-sourced recipe
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe saved successfully!');
+                location.reload();
+            })
+            .catch(error => console.error('Error saving recipe:', error));
+        }
+
+        function fetchUserInfo(token) {
+
+    fetch('/api/user-info', {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.user) {
+            console.log("👤 Logged in as:", data.user.name);
+
+            const profileIcon = document.querySelector('.profile-icon');
+        if (profileIcon) {
+            // Clear previous initials or fallback content
+            profileIcon.innerHTML = '';
+
+            // Create an image element
+            const img = document.createElement('img');
+            img.src = data.user.picture;
+            img.alt = data.user.name;
+            img.className = 'profile-icon-img';
+            img.style.borderRadius = '50%';
+            img.style.width = '32px';
+            img.style.height = '32px';
+
+            profileIcon.appendChild(img);
+            }
+        }
+    })
+    .catch(err => {
+        console.error('❌ Error fetching user info:', err);
+    });
+}
+
+    function fetchSavedRecipes() {
+    fetch('/api/recipes')
+        .then(response => response.json())
+        .then(data => {
+        const postsContainer = document.getElementById('posts-container');
+        postsContainer.innerHTML = ''; // Clear existing posts
+
+        data.forEach(post => {
+            const postElement = document.createElement('div');
+            postElement.className = 'card mb-4';
+            postElement.innerHTML = `
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header d-flex align-items-center bg-light">
+                <div class="author-initials bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 36px; height: 36px;">
+                    ${post.author_id.slice(0, 2).toUpperCase()}
+                </div>
+                <strong>Posted by ${post.author_id}</strong>
+                </div>
+                <div class="card-body text-dark">
+                ${post.imageUrl ? `<img src="${post.imageUrl}" alt="${post.title}" class="img-fluid rounded mb-3" style="max-height: 300px; object-fit: cover;">` : ''}
+                <h5 class="card-title">${post.title}</h5>
+                <p class="card-text"><strong>Ingredients:</strong> ${post.ingredients.join(', ')}</p>
+                <p class="card-text"><strong>Instructions:</strong> ${post.instructions}</p>
+
+                <div class="post-actions d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                    <button class="btn btn-outline-primary" onclick="likeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-up"></i></button>
+                    <button class="btn btn-outline-secondary" onclick="dislikeRecipe('${post.recipe_id}')"><i class="fas fa-thumbs-down"></i></button>
+                    <button class="btn btn-outline-dark" onclick="toggleComments('${post.recipe_id}')"><i class="fas fa-comment"></i></button>
+                    </div>
+                    <div>
+                    <button class="btn btn-outline-danger" onclick="favoriteRecipe('${post.recipe_id}')"><i class="fas fa-heart"></i> Favorite</button>
+                    <button class="btn btn-outline-warning" onclick="reportRecipe('${post.recipe_id}')"><i class="fas fa-flag"></i> Report</button>
+                    <button class="btn btn-outline-info" onclick="editRecipe('${post.recipe_id}')">Edit</button>
+                    <button class="btn btn-outline-danger" onclick="deleteRecipe('${post.recipe_id}')">Delete</button>
+                    </div>
+                </div>
+
+                <div class="comment-section mt-3" id="comment-section-${post.recipe_id}" style="display: none;">
+                    <div class="comment-list mb-2" id="comment-list-${post.recipe_id}"></div>
+                    <div class="comment-input d-flex">
+                    <input type="text" class="form-control me-2" id="comment-input-${post.recipe_id}" placeholder="Write a comment..." />
+                    <button class="btn btn-sm btn-primary" onclick="submitComment('${post.recipe_id}')">Post</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+            `;
+            postsContainer.appendChild(postElement);
+        });
+        })
+        .catch(error => console.error('❌ Error fetching saved recipes:', error));
+    }
+
+
+
+        function deleteRecipe(recipeId) {
+            fetch(`/api/recipes/${recipeId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            })
+            .catch(error => console.error('Error deleting recipe:', error));
+        }
+
+        function editRecipe(recipeId) {
+            const newTitle = prompt("Enter new title:");
+            const newIngredients = prompt("Enter new ingredients (comma separated):");
+            const newInstructions = prompt("Enter new instructions:");
+
+            if (newTitle && newIngredients && newInstructions) {
+                fetch(`/api/recipes/${recipeId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        title: newTitle,
+                        ingredients: newIngredients.split(','),
+                        instructions: newInstructions
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Recipe updated successfully!');
+                    location.reload();
+                })
+                .catch(error => console.error('Error updating recipe:', error));
+            } else {
+                alert('All fields are required!');
+            }
+        }
+
+        function likeRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/like`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe liked successfully!');
+                const countSpan = button.querySelector('.like-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-like');
+                location.reload();
+            })
+            .catch(error => console.error('Error liking recipe:', error));
+        }
+
+        function dislikeRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/dislike`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe disliked successfully!');
+                const countSpan = button.querySelector('.dislike-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-dislike');
+                location.reload();
+            })
+            .catch(error => console.error('Error disliking recipe:', error));
+        }
+
+        function favoriteRecipe(recipeId, button) {
+            fetch(`/api/recipes/${recipeId}/favorite`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe added to favorites successfully!');
+                const countSpan = button.querySelector('.favorite-count');
+                let current = parseInt(countSpan.textContent);
+                countSpan.textContent = current + 1;
+                button.classList.add('active-favorite');
+                location.reload();
+            })
+            .catch(error => console.error('Error adding to favorites:', error));
+        }
+
+        function reportRecipe(recipeId) {
+            fetch(`/api/recipes/${recipeId}/report`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Recipe reported successfully!');
+                location.reload();
+            })
+            .catch(error => console.error('Error reporting recipe:', error));
+        }
+
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            fetchUserInfo(token);
+            
+            // Debug: Log computed styles for recipe cards
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.recipe-card');
+                console.log('Found recipe cards:', cards.length);
+                cards.forEach((card, index) => {
+                    console.log(`\n--- Card ${index + 1} Styles ---`);
+                    const title = card.querySelector('.recipe-title');
+                    const text = card.querySelector('p');
+                    
+                    if (title) {
+                        const styles = window.getComputedStyle(title);
+                        console.log('Title color:', styles.color);
+                        console.log('Title computed style:', styles);
+                    }
+                    
+                    if (text) {
+                        const styles = window.getComputedStyle(text);
+                        console.log('Text color:', styles.color);
+                    }
+                    
+                    // Force text color to black
+                    const allText = card.querySelectorAll('*');
+                    allText.forEach(el => {
+                        if (el.tagName !== 'BUTTON' && el.tagName !== 'INPUT') {
+                            el.style.setProperty('color', '#000000', 'important');
+                        }
+                    });
+                });
+            }, 2000);
+        }
+
+if (localStorage.getItem('token')) {
+  fetchSavedRecipes();
+}
+
+
+    </script>
+    <style>
+        /* Force all text in recipe cards to be black */
+        .recipe-card,
+        .recipe-card *,
+        .recipe-card h3,
+        .recipe-card p,
+        .recipe-card span,
+        .recipe-card div:not(.recipe-actions) {
+            color: #000000 !important;
+            fill: #000000 !important;
+        }
+        
+        /* Ensure text is visible against background */
+        .recipe-card {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border: 1px solid #000000 !important;
+        }
+        
+        /* Override any text color inheritance */
+        #posts-container * {
+            color: #000000 !important;
+        }
+        
+        /* Make sure links are visible */
+        .recipe-card a {
+            color: #0000EE !important;
+            text-decoration: underline !important;
+        }
+    </style>
+</body>
+</html>

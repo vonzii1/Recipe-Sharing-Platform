@@ -16,8 +16,13 @@
     });
 
     function fetchRandomRecipes() {
-    fetch(`https://api.spoonacular.com/recipes/random?apiKey=${apiKey}&number=5`)
-        .then(response => response.json())
+    fetch('/api/recipes/random?number=5')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
         .then(data => {
             console.log("🍝 Random Recipes API Response:", data);
             const postsContainer = document.getElementById('posts-container');
@@ -69,7 +74,7 @@
 
         function searchRecipes() {
             const query = document.getElementById('search-query').value;
-            fetch(`https://api.spoonacular.com/recipes/complexSearch?apiKey=${apiKey}&query=${query}`)
+            fetch(`/api/recipes/search?query=${encodeURIComponent(query)}`)
                 .then(response => response.json())
                 .then(data => {
                     const postsContainer = document.getElementById('posts-container');
@@ -93,7 +98,7 @@
         
 
         function viewRecipe(recipeId) {
-            fetch(`https://api.spoonacular.com/recipes/${recipeId}/information?apiKey=${apiKey}`)
+            fetch(`/api/recipes/${recipeId}`)
                 .then(response => response.json())
                 .then(data => {
                     alert(`Title: ${data.title}\nIngredients: ${data.extendedIngredients.map(ing => ing.original).join(', ')}\nInstructions: ${data.instructions}`);

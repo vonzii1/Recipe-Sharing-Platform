@@ -1,0 +1,75 @@
+Baseline Smoke Test Instructions
+===============================
+
+Before implementing C1 & C2 security controls, run these tests to verify your app is stable.
+
+## Prerequisites
+1. Ensure your server is running: `npm start` or `node server.js`
+2. Server should be accessible at http://localhost:5000
+3. MongoDB should be connected and working
+
+## Running the Tests
+
+### Option 1: Using the Test Script
+```bash
+# Install axios if not already installed
+npm install axios
+
+# Run the smoke test script
+node backups/2025-01-27_pre-impl_C1C2/smoke_test_script.js
+```
+
+### Option 2: Manual Testing
+
+1. **Server Health Check**
+   - Open browser: http://localhost:5000
+   - Should load the homepage without errors
+
+2. **API Health Check**
+   - Test: GET http://localhost:5000/api/health
+   - Expected: 200 OK response
+
+3. **Recipes API**
+   - Test: GET http://localhost:5000/api/recipes
+   - Expected: 200 OK with recipes array
+
+4. **Login Endpoint**
+   - Test: POST http://localhost:5000/api/auth/login
+   - Body: {"email":"test@example.com","password":"wrongpass"}
+   - Expected: 400 Bad Request (invalid credentials)
+
+5. **Register Endpoint**
+   - Test: POST http://localhost:5000/api/auth/register
+   - Body: {"name":"Test User","email":"test@example.com","password":"testpass123"}
+   - Expected: 201 Created or 400 Bad Request (if user exists)
+
+6. **CORS Headers**
+   - Test: OPTIONS http://localhost:5000/api/recipes
+   - Expected: CORS headers in response
+
+7. **Session Configuration**
+   - Check: Set-Cookie headers in responses
+   - Expected: Session cookies present
+
+8. **Static File Serving**
+   - Test: GET http://localhost:5000/index.html
+   - Expected: 200 OK with HTML content
+
+## Expected Results
+✅ All tests should pass before implementing C1 & C2 controls
+❌ If any tests fail, fix the issues first
+
+## Using Postman
+Import this collection for manual testing:
+- GET http://localhost:5000/api/health
+- GET http://localhost:5000/api/recipes
+- POST http://localhost:5000/api/auth/login
+- POST http://localhost:5000/api/auth/register
+
+## Troubleshooting
+- If server won't start: Check MongoDB connection
+- If API returns 500: Check server logs
+- If CORS fails: Verify CORS configuration
+- If sessions fail: Check SESSION_SECRET in .env
+
+This baseline ensures C1 & C2 implementation won't break existing functionality.

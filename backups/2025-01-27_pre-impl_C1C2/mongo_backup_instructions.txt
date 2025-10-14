@@ -1,0 +1,24 @@
+MongoDB Backup Instructions
+===========================
+
+To create a database backup before implementing C1 & C2 security controls:
+
+1. Update the MONGO_URI in mongo_backup_script.sh with your actual connection string
+2. Make the script executable: chmod +x mongo_backup_script.sh
+3. Run the backup: ./mongo_backup_script.sh
+
+Alternative manual command:
+mongodump --uri="mongodb+srv://<user>:<pass>@<cluster>/appdb" \
+  --db appdb \
+  --out backups/2025-01-27_pre-impl_C1C2/mongo_dump
+
+Expected output:
+- Collection backup files (.bson and .metadata.json)
+- Verification that backup completed successfully
+
+⚠️  IMPORTANT: 
+- Replace <user>, <pass>, <cluster> with your actual MongoDB credentials
+- Ensure you have sufficient permissions to create backups
+- Test the backup by trying to restore it in a test environment
+
+This backup is essential for rollback if C2 lockout logic affects user data.
