@@ -1,92 +1,60 @@
 const express = require('express');
-const multer = require('multer');
-const s3 = require('../config/s3');
-const Recipe = require('../models/Recipe');
-const { validateRecipe, handleValidationErrors, authenticate, isAdmin } = require('../middleware/validation');
+const { v4: uuidv4 } = require('uuid');
+const { authenticate, isAdmin } = require('../middleware/validation');
+
+// Mock database
+const recipes = [];
 
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage() });
 
-// Create a new recipe (with image upload)
-router.post('/api/recipes', upload.single('image'), validateRecipe, handleValidationErrors, async (req, res) => {
+// Create a new recipe (simplified for CSRF testing)
+router.post('/', (req, res) => {
     try {
-        if (!req.file) {
-            return res.status(400).json({ error: 'No image uploaded' });
+        const { title, ingredients, instructions, author_id } = req.body;
+        
+        if (!title || !ingredients || !instructions || !author_id) {
+            return res.status(400).json({ error: 'Missing required fields' });
         }
 
-        const { title, ingredients, instructions, author_id } = req.body;
-
-        // Upload image to S3
-        const params = {
-            Bucket: process.env.S3_BUCKET,
-            Key: req.file.originalname,
-            Body: req.file.buffer,
-            ContentType: req.file.mimetype,
-        };
-
-        const data = await s3.upload(params).promise();
-
-        // Save recipe to database
-        const newRecipe = new Recipe({
-            recipe_id: uuidv4(), // Generate a unique recipe ID
+        // Create a new recipe object
+        const newRecipe = {
+            recipe_id: uuidv4(),
             title,
-            ingredients: ingredients.split(','), // Convert ingredients string to array
+            ingredients: Array.isArray(ingredients) ? ingredients : [ingredients],
             instructions,
             author_id,
-            imageName: req.file.originalname,
-            imageUrl: data.Location,
-            contentType: req.file.mimetype,
-        });
+            createdAt: new Date().toISOString()
+        };
 
-        await newRecipe.save();
-        res.status(201).json({ message: 'Recipe created successfully', recipe: newRecipe });
+        // Add to our mock database
+        recipes.push(newRecipe);
+        
+        res.status(201).json({ 
+            message: 'Recipe created successfully', 
+            recipe: newRecipe 
+        });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: error.message });
+        console.error('Error creating recipe:', error);
+        res.status(500).json({ error: 'Failed to create recipe' });
     }
 });
 
 // Fetch a recipe by ID
-router.get('/api/recipes/:id', async (req, res) => {
+router.get('/:id', (req, res) => {
     try {
-        const recipe = await Recipe.findOne({ recipe_id: req.params.id });
+        const recipe = recipes.find(r => r.recipe_id === req.params.id);
         if (!recipe) {
             return res.status(404).json({ message: 'Recipe not found' });
         }
         res.json(recipe);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: 'Failed to fetch recipe' });
     }
 });
 
-// Update a recipe by ID (authenticated users only)
-router.put('/api/recipes/:id', authenticate, async (req, res) => {
-    try {
-        const updatedRecipe = await Recipe.findOneAndUpdate(
-            { recipe_id: req.params.id },
-            req.body,
-            { new: true }
-        );
-        if (!updatedRecipe) {
-            return res.status(404).json({ message: 'Recipe not found' });
-        }
-        res.json(updatedRecipe);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Delete a recipe by ID (admin only)
-router.delete('/api/recipes/:id', authenticate, isAdmin, async (req, res) => {
-    try {
-        const deletedRecipe = await Recipe.findOneAndDelete({ recipe_id: req.params.id });
-        if (!deletedRecipe) {
-            return res.status(404).json({ message: 'Recipe not found' });
-        }
-        res.json({ message: 'Recipe deleted successfully' });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+// List all recipes (for testing)
+router.get('/', (req, res) => {
+    res.json(recipes);
 });
 
 module.exports = router;

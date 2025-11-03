@@ -4,13 +4,13 @@ const jwt = require('jsonwebtoken');
 
 const userSchema = new mongoose.Schema({
     name: { 
-        type: String, 
-        required: [true, 'Please add a name'] 
+        type: String,
+        trim: true
     },
     email: { 
         type: String, 
-        required: [true, 'Please add an email'],
-        unique: true,
+        trim: true,
+        lowercase: true,
         match: [
             /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
             'Please add a valid email'
@@ -18,9 +18,13 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: [true, 'Please add a password'],
         minlength: 6,
         select: false
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
     },
     role: {
         type: String,
@@ -40,14 +44,20 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Encrypt password using bcrypt
+// Encrypt password using bcrypt if password is modified
 userSchema.pre('save', async function(next) {
-    if (!this.isModified('password')) {
-        next();
+    // Only hash the password if it's modified (or new) and not empty
+    if (!this.isModified('password') || !this.password) {
+        return next();
     }
 
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
+    try {
+        const salt = await bcrypt.genSalt(10);
+        this.password = await bcrypt.hash(this.password, salt);
+        next();
+    } catch (error) {
+        next(error);
+    }
 });
 
 // Sign JWT and return
